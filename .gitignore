@@ -29,3 +29,5 @@ frame_*.jpg
 !public/final-video.mp4
 !public/technicalhub-insights.mp4
 
+# Python
+__pycache__/

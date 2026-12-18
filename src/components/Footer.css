@@ -1,0 +1,24 @@
+﻿.contact-footer {
+  background:#000;
+  color:#fff;
+  padding:clamp(4rem,9vw,10rem) clamp(1rem,2.5vw,3rem) 1.25rem;
+  font-family:"Helvetica Neue",Arial,sans-serif;
+}
+.contact-layout { display:flex; align-items:flex-end; justify-content:space-between; gap:3rem; padding-inline:clamp(0rem,2vw,2rem); }
+.contact-layout h2 { font-size:clamp(3.6rem,7.6vw,9rem); line-height:.91; font-weight:500; letter-spacing:-.07em; }
+.contact-layout address { position:relative; margin-top:2rem; font-style:normal; line-height:1.6; }
+.contact-actions { display:flex; gap:.65rem; margin-bottom:1.25rem; }
+.contact-actions a { display:flex; align-items:center; gap:1.3rem; border:1px solid #555; border-radius:99px; padding:.55rem 1.1rem; }
+.contact-pages { display:grid; grid-template-rows:repeat(6,auto); grid-auto-flow:column; column-gap:clamp(2rem,5vw,6rem); row-gap:.25rem; }
+.contact-pages a { width:fit-content; padding-block:.18rem; }
+.contact-footer a:hover { text-decoration:underline; text-underline-offset:.22em; }
+.contact-footer :is(a,button):focus-visible { outline:2px solid white; outline-offset:3px; }
+.contact-email { display:flex; align-items:center; gap:.25rem; }
+.contact-email button { padding:.5rem; color:#bbb; }
+.copy-feedback { position:absolute; top:100%; left:0; color:#aaa; font-size:.8rem; }
+.contact-wordmark { display:block; width:100%; margin-top:clamp(3rem,6vw,7rem); font:900 145px/1 Arial,sans-serif; letter-spacing:-.07em; }
+.contact-credit { color:#aaa; font-size:.75rem; margin-top:.75rem; }
+@media(max-width:720px) {
+  .contact-layout { flex-direction:column; align-items:stretch; }
+  .contact-pages { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.25rem 1.25rem; }
+}

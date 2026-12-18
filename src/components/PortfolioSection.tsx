@@ -1,3 +1,10 @@
+import { WhyMeSection } from './WhyMeSection';
+import { AIImplementationSection } from './AIImplementationSection';
+import { AutomationSection } from './AutomationSection';
+import { AnalyticsSection } from './AnalyticsSection';
+import { SopSection } from './SopSection';
+import { ServicesSection } from './ServicesSection';
+import { BackgroundInstitutions } from './BackgroundInstitutions';
 import React, { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -6,7 +13,6 @@ import { MetricChoroplethCard } from './ui/ChoroplethChart';
 import { MetricSunburstCard } from './ui/SunburstChart';
 import { MetricGaugeCard } from './ui/GaugeChart';
 import { ToolsGridSection } from './ui/ToolsGridSection';
-import { JitterTextReveal } from './ui/JitterTextReveal';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -73,6 +79,16 @@ const BigMetricBox: React.FC<{
 
   return (
     <div
+      id={card.id}
+      role="button"
+      tabIndex={0}
+      aria-label={`Explore ${card.title}`}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onSelect(card);
+        }
+      }}
       onClick={() => onSelect(card)}
       className={`metric-box-${index} metric-box-card group relative bg-[#121212] hover:bg-[#181818] border border-white/[0.08] hover:border-white/25 rounded-[26px] sm:rounded-[30px] md:rounded-[32px] overflow-hidden flex flex-col justify-between h-full cursor-pointer hover:-translate-y-2.5 hover:shadow-[0_30px_60px_-15px_rgba(0,0,0,0.95)] shadow-2xl transition-all duration-300 will-change-transform select-none`}
     >
@@ -206,17 +222,21 @@ const BigMetricBox: React.FC<{
   );
 };
 
-export const PortfolioSection: React.FC<{
-  onScrollProgress?: (progress: number) => void;
-}> = ({ onScrollProgress }) => {
+export const PortfolioSection: React.FC = () => {
   const runwayRef = useRef<HTMLElement>(null);
-  const section2PinRef = useRef<HTMLDivElement>(null);
-  const metricsSectionRef = useRef<HTMLDivElement>(null);
-  const section2HeaderRef = useRef<HTMLDivElement>(null);
-
-  const [showGraphs, setShowGraphs] = useState(false);
-  const [showNumbers, setShowNumbers] = useState(false);
-  const hasCompletedSequenceRef = useRef(false);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [chartsVisible, setChartsVisible] = useState(false);
+  const [numbersVisible, setNumbersVisible] = useState(false);
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setChartsVisible(entry.isIntersecting);
+      if (entry.isIntersecting) setNumbersVisible(true);
+    });
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, []);
 
   const [selectedCard, setSelectedCard] = useState<MetricCard | null>(null);
   const [isProjectsIntroActive, setIsProjectsIntroActive] = useState(false);
@@ -225,96 +245,6 @@ export const PortfolioSection: React.FC<{
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // 1. Overall scroll tracking to hide Hero background video/navbar
-      ScrollTrigger.create({
-        trigger: runwayRef.current,
-        start: 'top 75%',
-        onUpdate: (self) => {
-          if (onScrollProgress) {
-            onScrollProgress(self.progress);
-          }
-        },
-      });
-
-      const pinEl = section2PinRef.current || metricsSectionRef.current || '#metrics-section';
-
-      // 2. SECTION 2: EMPTY CARDS LOAD ON VIEWPORT ENTRY (NO FADE-OUT ON SCROLL PAST)
-      gsap.fromTo(
-        section2HeaderRef.current,
-        { opacity: 0, y: 35 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.7,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: pinEl,
-            start: 'top 82%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-
-      gsap.fromTo(
-        '.metric-box-card',
-        { opacity: 0, y: 45, scale: 0.96 },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.75,
-          stagger: 0.1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: pinEl,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-
-      // 3. SECTION 2: NATURAL UNPINNED SCROLL SEQUENCE (NO STUCK / GLITCH FEELING)
-      // - Cards, graphs, and telemetry populate smoothly as the user reaches the section
-      // - Zero page freeze or pinning so momentum scrolling remains completely fluid
-      ScrollTrigger.create({
-        trigger: pinEl,
-        start: 'top 78%',
-        onEnter: () => {
-          setShowGraphs(true);
-        },
-        onLeaveBack: () => {
-          setShowGraphs(false);
-          setShowNumbers(false);
-        },
-      });
-
-      ScrollTrigger.create({
-        trigger: pinEl,
-        start: 'top 52%',
-        onEnter: () => {
-          setShowNumbers(true);
-        },
-        onLeaveBack: () => {
-          setShowNumbers(false);
-        },
-      });
-
-      gsap.fromTo(
-        '.footprint-wrapper',
-        { opacity: 0, y: 20 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '.footprint-wrapper',
-            start: 'top 88%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-
       // 3. SECTION 3: TOOLS STACK REVEAL ON SCROLL (NO FADE-OUT ON SCROLL PAST)
       gsap.fromTo(
         '.tools-left-content',
@@ -326,23 +256,6 @@ export const PortfolioSection: React.FC<{
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '#third-section-content',
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-
-      gsap.fromTo(
-        '.tool-box-card',
-        { opacity: 0, y: 25 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.55,
-          stagger: 0.04,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '.tools-right-stack',
             start: 'top 80%',
             toggleActions: 'play none none reverse',
           },
@@ -370,113 +283,10 @@ export const PortfolioSection: React.FC<{
         },
       });
 
-      // 5. SECTION 4: PROJECTS SHOWCASE REVEAL ON SCROLL (NO FADE-OUT ON SCROLL PAST)
-      gsap.fromTo(
-        '.fourth-section-title',
-        { opacity: 0, y: 35 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.65,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '#fourth-section',
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-
-      gsap.fromTo(
-        '.fourth-section-desc',
-        { opacity: 0, y: 25 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.65,
-          delay: 0.12,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '#fourth-section',
-            start: 'top 78%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-
-      gsap.fromTo(
-        '.fourth-section-hands',
-        { opacity: 0, y: 65, scale: 0.95 },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.85,
-          delay: 0.2,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '#fourth-section',
-            start: 'top 75%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-
-      // 6. SECTION 5: SECOND PROJECT SHOWCASE REVEAL (MONITOR ON RIGHT, DETAILS ON LEFT)
-      gsap.fromTo(
-        '.fifth-section-title',
-        { opacity: 0, y: 35 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.65,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '#fifth-section',
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-
-      gsap.fromTo(
-        '.fifth-section-desc',
-        { opacity: 0, y: 25 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.65,
-          delay: 0.12,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '#fifth-section',
-            start: 'top 78%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-
-      gsap.fromTo(
-        '.fifth-section-monitor',
-        { opacity: 0, y: 65, scale: 0.95 },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.85,
-          delay: 0.2,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '#fifth-section',
-            start: 'top 75%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
     }, runwayRef);
 
     return () => ctx.revert();
-  }, [onScrollProgress]);
+  }, []);
 
   const cards: MetricCard[] = [
     {
@@ -554,85 +364,34 @@ export const PortfolioSection: React.FC<{
     <section
       ref={runwayRef}
       id="portfolio-section"
-      className="relative z-10 w-full bg-[#000000] text-white pt-20 sm:pt-28 md:pt-36 pb-20 sm:pb-28 select-none"
+      className="relative z-10 w-full bg-[#000000] text-white pb-20 sm:pb-28 select-none"
     >
+        <section id="about" aria-labelledby="about-title" className="mx-auto w-full max-w-[1720px] px-6 py-14 sm:px-10 sm:py-20 md:px-12 lg:px-16 lg:py-24 xl:px-20">
+          <header id="metrics-pin-container">
+            <h2 id="about-title" className="text-[clamp(2.25rem,4vw,3.5rem)] font-bold leading-tight tracking-[-0.045em]">About Me</h2>
+            <h3 id="metrics-section" className="mt-5 text-xl font-semibold tracking-tight sm:text-2xl">Experience in numbers</h3>
+            <p className="mt-2 text-sm leading-relaxed text-white/60 sm:text-base">
+              Select a metric to explore my delivery experience, certifications and data pipeline work.
+            </p>
+          </header>
+          <div ref={gridRef} className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4 lg:gap-8">
+            {cards.map((card, index) => (
+              <BigMetricBox key={card.id} card={card} index={index}
+                showGraphs={chartsVisible} showNumbers={numbersVisible} onSelect={setSelectedCard} />
+            ))}
+          </div>
+          {/* The introduction now opens the page, read word by word in the horizon (telemyr/Horizon.tsx). */}
+        </section>
+
+      <BackgroundInstitutions />
+      <ServicesSection />
+      <SopSection />
+      <AnalyticsSection />
+      <AutomationSection />
+      <AIImplementationSection />
+      <WhyMeSection />
       <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 md:px-12 lg:px-16 xl:px-20 flex flex-col justify-start">
-        {/* SECTION 2: IMPACT METRICS CONTAINER (PINNED MULTI-STEP SEQUENCE) */}
-        <div
-          ref={section2PinRef}
-          id="metrics-pin-container"
-          className="w-full relative select-none"
-        >
-          <div
-            ref={metricsSectionRef}
-            id="metrics-section"
-            className="w-full min-h-screen flex flex-col justify-center py-10 sm:py-14 md:py-18 lg:py-24"
-          >
-            {/* 1. DYNAMIC HEADER & PUNCHLINE */}
-            <div
-              ref={section2HeaderRef}
-              className="w-full origin-top-left flex-shrink-0"
-            >
-              <JitterTextReveal
-                as="h2"
-                text={"Built for Fast Moving\nTeams That Need Control."}
-                className="text-[32px] sm:text-[40px] md:text-[46px] lg:text-[52px] font-bold text-white tracking-[-0.03em] leading-[1.1] select-none"
-                style={{ fontFamily: 'var(--font-heading)' }}
-                stagger={18}
-                duration={850}
-              />
-
-              <JitterTextReveal
-                as="p"
-                text="Turning complex operational data into automated BI dashboards, scalable ETL pipelines, and actionable decisions."
-                className="text-white/60 text-[14px] sm:text-[15.5px] md:text-[16.5px] leading-relaxed max-w-3xl mt-3.5 sm:mt-4 md:mt-5 select-none"
-                stagger={10}
-                duration={700}
-              />
-            </div>
-
-            {/* 2. THE 4 METRIC BOXES - Generous gap between cards & from header */}
-            <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7 md:gap-8 xl:gap-9 2xl:gap-10 mt-8 sm:mt-11 md:mt-14 lg:mt-16 xl:mt-20 items-stretch">
-              {cards.map((card, idx) => (
-                <BigMetricBox
-                  key={card.id}
-                  card={card}
-                  index={idx}
-                  showGraphs={showGraphs}
-                  showNumbers={showNumbers}
-                  onSelect={(c) => setSelectedCard(c)}
-                />
-              ))}
-            </div>
-
-            {/* 3. EXPERIENCE & WORK DESCRIPTION - Generous gap after cards */}
-            <div
-              className={`footprint-wrapper w-full mt-8 sm:mt-11 md:mt-14 lg:mt-16 xl:mt-18 select-none transition-all duration-700 ${
-                showNumbers ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
-              }`}
-            >
-              <JitterTextReveal
-                as="p"
-                text="Over 3+ years architecting automated BI platforms, scalable cloud data pipelines, and decision-support systems for enterprise clients and cross-functional teams worldwide."
-                className="text-white/65 text-[14px] sm:text-[15px] md:text-[16px] leading-[1.8] max-w-4xl font-normal select-none"
-                trigger={showNumbers}
-                stagger={8}
-                duration={650}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* ARCHITECTURAL SECTION DIVIDER (Matching Reference Image with Generous Spacing) */}
-        <div className="w-full my-28 sm:my-36 md:my-44 pointer-events-none select-none">
-          <div className="relative w-full h-px bg-white/10 flex items-center justify-between">
-            <span className="text-[11px] font-mono text-white/30 -translate-y-1/2 bg-[#000000] px-1.5">+</span>
-            <span className="text-[9px] font-mono text-white/25 tracking-[0.2em] uppercase hidden md:inline-block bg-[#000000] px-3">
-              PRODUCTION STACK &bull; CORE ECOSYSTEM
-            </span>
-            <span className="text-[11px] font-mono text-white/30 -translate-y-1/2 bg-[#000000] px-1.5">+</span>
-          </div>
-        </div>
+        <div aria-hidden="true" className="h-12 md:h-20" />
 
         {/* 4. SECTION 3, 3.5 & 4: PROFESSIONAL TOOLS, INTRO STATEMENT, AND PROJECTS */}
         <div
@@ -659,6 +418,7 @@ export const PortfolioSection: React.FC<{
             <button
               type="button"
               onClick={() => setSelectedCard(null)}
+              aria-label="Close details"
               className="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
             >
               ✕

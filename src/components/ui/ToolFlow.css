@@ -1,0 +1,160 @@
+/* ---------- Tool Stack: data → coding → dashboards & apps → automation → AI ---------- */
+
+.tflow {
+  --flow-ease: cubic-bezier(0.19, 1, 0.22, 1);
+  --flow-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  column-gap: clamp(36px, 4.6vw, 84px);
+  max-width: 1440px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+/* the links at rest, and a canvas above them for the light that runs along them */
+.tflow-links, .tflow-pulses {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tflow-links { overflow: visible; }
+.tflow-pulses { width: 100%; height: 100%; color: var(--ink); }
+.tflow-links path {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.tflow.is-in .tflow-links path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.3s var(--flow-ease) calc(.45s + var(--n) * 40ms);
+}
+
+/* the stages */
+.tflow-stage { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; }
+.tflow-stage-head {
+  display: flex;
+  align-items: baseline;
+  gap: .8em;
+  min-height: 2.6em;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color .5s var(--flow-soft);
+}
+.tflow-stage-index { letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.tflow-stage[data-lit] .tflow-stage-head { color: var(--ink); }
+.tflow-list { display: grid; gap: 12px; margin-block: auto; }
+
+/* a tool */
+.tflow-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 12px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  background: var(--paper);
+  text-align: center;
+  transition: border-color .5s var(--flow-soft), transform .7s var(--flow-ease);
+}
+/* the lift under a lit card: drawn once, faded in */
+.tflow-node::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 20px 44px -30px color-mix(in srgb, var(--ink) 50%, transparent);
+  opacity: 0;
+  transition: opacity .6s var(--flow-soft);
+  will-change: opacity;
+}
+.tflow-node[data-state] { border-color: color-mix(in srgb, var(--ink) 75%, transparent); }
+.tflow-node[data-state]::after { opacity: 1; }
+.tflow-node[data-state="now"] { transform: translateY(-3px); }
+.tflow-node[data-state="now"] .tflow-logo img { animation: tflow-pop .7s var(--tm-spring, cubic-bezier(.34,1.3,.64,1)); }
+@keyframes tflow-pop { 40% { transform: scale(1.18); } }
+
+.tflow-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.tflow-logo img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  transform: scale(.4);
+  opacity: 0;
+}
+.tflow.is-in .tflow-logo img {
+  transform: none;
+  opacity: 1;
+  transition: transform 1s var(--tm-spring, cubic-bezier(.34,1.3,.64,1)) calc(.45s + var(--s) * .12s + var(--i) * .07s), opacity .5s ease calc(.45s + var(--s) * .12s + var(--i) * .07s);
+}
+
+.tflow-name {
+  font-size: clamp(.95rem, 1.08vw, 1.12rem);
+  font-weight: 500;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+
+/* arrival */
+.tflow-stage-head, .tflow-node { opacity: 0; translate: 0 16px; }
+.tflow.is-in .tflow-stage-head, .tflow.is-in .tflow-node {
+  opacity: 1;
+  translate: none;
+  transition: opacity .8s var(--flow-soft) calc(var(--s) * .12s + var(--i, 0) * .07s),
+    translate 1s var(--flow-ease) calc(var(--s) * .12s + var(--i, 0) * .07s),
+    color .5s var(--flow-soft), border-color .5s var(--flow-soft), transform .7s var(--flow-ease);
+}
+
+/* narrower screens: the stages stack, a line with a pulse running down between them */
+@media (max-width: 1023px) {
+  .tflow { grid-template-columns: 1fr; row-gap: 52px; max-width: 640px; }
+  .tflow-links, .tflow-pulses { display: none; }
+  .tflow-stage-head { min-height: 0; }
+  .tflow-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0; }
+  .tflow-node { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 16px; text-align: left; }
+  .tflow-logo { width: 38px; height: 38px; border-radius: 11px; }
+  .tflow-logo img { width: 24px; height: 24px; }
+  .tflow-name { font-size: 15px; }
+  .tflow-stage + .tflow-stage::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -42px;
+    width: 1px;
+    height: 30px;
+    background: linear-gradient(var(--ink), var(--ink)) 0 0 / 100% 35% no-repeat, var(--rule);
+    animation: tflow-run 1.8s var(--flow-soft) infinite;
+  }
+}
+@keyframes tflow-run { from { background-position: 0 -40%; } to { background-position: 0 140%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tflow-stage-head, .tflow-node { opacity: 1; translate: none; transition: none; }
+  .tflow-links path { stroke-dashoffset: 0; transition: none; }
+  .tflow-logo img { transform: none; opacity: 1; transition: none; }
+  .tflow-node[data-state="now"] { transform: none; }
+  .tflow-node[data-state="now"] .tflow-logo img { animation: none; }
+  .tflow-stage + .tflow-stage::before { animation: none; }
+}

@@ -5,6 +5,8 @@ import fs from 'fs'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // '/' for a domain of its own; the GitHub Pages build sets BASE_PATH to /<repo>/
+  base: process.env.BASE_PATH || '/',
   plugins: [
     react(),
     {

@@ -1,0 +1,47 @@
+.warehouse-section { width: min(96vw,1600px); position: relative; left: 50%; transform: translateX(-50%); margin-top: clamp(5rem,9vw,10rem); }
+.warehouse-section header { max-width: 46rem; margin: auto; padding-inline: 1rem; text-align: center; }
+.warehouse-section h3 { font: 500 clamp(2.25rem,4.4vw,4.5rem)/1.06 var(--font-heading); letter-spacing: -.055em; }
+.warehouse-section header p { margin-top: 1.5rem; color: #becac4; font-size: clamp(1rem,1.2vw,1.25rem); line-height: 1.65; }
+.wm-diagram { width:100%; display:block; margin:clamp(2rem,4vw,5rem) auto 0; overflow:visible; }
+.wm-line { fill:none; stroke:#38443e; stroke-width:1.25; transition:stroke .18s; }
+.wm-line.active { stroke:#8af2b8; stroke-width:2; }
+.wm-drop,.wm-pool { fill:#9bf5c3; }
+.wm-pool { transform-box:fill-box; transform-origin:center; animation:wm-settle .48s ease-out; }
+@keyframes wm-settle { 30% { scale:1.045 .96; } 65% { scale:.99 1.02; } }
+.wm-name,.wm-warehouse-title { fill:white; font-family:var(--font-heading); font-size:21px; letter-spacing:-.04em; }
+.wm-warehouse-title { font-size:29px; }
+.wm-name.dim { fill:#8d9992; }
+.wm-meta { fill:#a8b7ad; font:13px var(--font-body); }
+.wm-point { fill:white; transform-box:fill-box; transform-origin:center; transition:scale .28s cubic-bezier(.2,1.55,.4,1), fill .18s; }
+.wm-point.active { fill:#a0f7c5; scale:1.48; }
+.wm-output { fill:black; stroke:#b7c4bd; stroke-width:1.8; transition:fill .18s; }
+.wm-output.on { fill:#97eeb9; stroke:#97eeb9; }
+.wm-hit { cursor:pointer; }
+.wm-hit:focus-visible { outline:1px dashed #a0f7c5; outline-offset:2px; }
+.wm-chip { fill:black; stroke:#34463c; }
+.wm-chip.current { fill:#b3f8cf; }
+.wm-time { font-size:12px; fill:white; }
+.wm-time.current { fill:#08130b; }
+.wm-hint { text-align:center; color:#acb9b2; font-size:.85rem; margin:1rem auto 0; }
+
+.wm-sources button { display:grid; gap:.6rem; text-align:left; }
+.wm-sources strong { font-size:1.15rem; font-weight:500; }
+.wm-sources span,.wm-mobile-meta span { color:#b8c3bd; font-size:.93rem; line-height:1.55; }
+.wm-sources small,.wm-mobile-meta small { color:#93b7a2; font-size:.76rem; }
+.wm-sources button[aria-pressed=true] strong { color:#9bf5c3; }
+.wm-mobile-meta { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; padding:1rem; }
+.wm-mobile-meta div { display:grid; align-content:start; gap:.45rem; }
+@media(max-width:767px) {
+  .wm-name { font-size:16px; } .wm-meta { font-size:11px; } .wm-warehouse-title { font-size:22px; }
+
+  .wm-hint { margin:1.5rem 1rem 0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .wm-point,.wm-output,.wm-line { transition:none; } .wm-pool { animation:none; }
+}
+.wm-pool.flowing { animation: wm-settle .48s ease-out, wm-impact 1.9s .48s infinite; }
+@keyframes wm-impact {
+  0%, 16%, 58%, 100% { scale:1; }
+  7% { scale:1.025 .975; }
+  49% { scale:.983 1.018; }
+}

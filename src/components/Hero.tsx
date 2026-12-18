@@ -63,7 +63,7 @@ export const Hero: React.FC<HeroProps> = ({ onExplore }) => {
     if (onExplore) {
       onExplore();
     } else {
-      const element = document.getElementById('portfolio-section');
+      const element = document.getElementById('services');
       if (element) {
         element.scrollIntoView({ behavior: 'smooth' });
       }

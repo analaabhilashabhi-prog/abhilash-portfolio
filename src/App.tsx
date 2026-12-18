@@ -1,65 +1,41 @@
-import React, { useEffect, useState } from 'react';
-import Lenis from 'lenis';
-import 'lenis/dist/lenis.css';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { BackgroundVideo } from './components/BackgroundVideo';
-import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
+import { PortfolioDock } from './components/PortfolioDock';
+import React from 'react';
+import './theme.css';
+import { AIStudio } from './components/AIStudio';
 import { PortfolioSection } from './components/PortfolioSection';
 import { Footer } from './components/Footer';
-
-gsap.registerPlugin(ScrollTrigger);
+import './telemyr/telemyr.css';
+import { TelemyrNav } from './telemyr/TelemyrNav';
+import { Horizon } from './telemyr/Horizon';
+import { useTelemyrMotion } from './telemyr/useTelemyrMotion';
+import { useSmoothScroll } from './telemyr/smooth';
+import { PageTransition } from './telemyr/PageTransition';
 
 export const App: React.FC = () => {
-  const [isScrolledPastHero, setIsScrolledPastHero] = useState(false);
-
-  useEffect(() => {
-    // Butter-smooth momentum scrolling engine
-    const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 1,
-    });
-
-    lenis.on('scroll', ScrollTrigger.update);
-
-    const updateTicker = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-
-    gsap.ticker.add(updateTicker);
-
-    return () => {
-      gsap.ticker.remove(updateTicker);
-      lenis.destroy();
-    };
-  }, []);
-
+  useSmoothScroll();
+  useTelemyrMotion();
   return (
-    <main
-      className="relative min-h-screen w-full bg-[#000000] text-black overflow-x-hidden"
+    <main id="home"
+      className="relative min-h-screen w-full bg-[#000000] text-black overflow-x-clip"
     >
-      {/* Full-screen butter-smooth frame scrubber (completely hidden when scrolled past Hero) */}
-      <BackgroundVideo hidden={isScrolledPastHero} />
-
-      {/* Top Navbar with auto-hide as second screen enters */}
-      <Navbar hidden={isScrolledPastHero} />
-
-      {/* Hero Section with GSAP Parallax Scroll Exit */}
-      <Hero />
-
-      {/* Section 2 & 3: GSAP Parallax Entry, Staggered Boxes, and Tool Stack */}
-      <PortfolioSection
-        onScrollProgress={(progress) => setIsScrolledPastHero(progress > 0.05)}
-      />
+      {/* Previous landing hero:
+          <BackgroundVideo hidden={false} />
+          <Navbar hidden={false} />
+          <Hero />
+      */}
+      {/* The top bar holds the theme switch as its pill. */}
+      <TelemyrNav />
+      <AIStudio />
+      {/* The introduction, read word by word inside the night of the horizon. */}
+      <Horizon />
+      <PortfolioSection />
 
       {/* Footer: End-to-end screen emerald pixel horizon aura */}
       <Footer />
+      <div className="portfolio-dock-spacer" aria-hidden="true" />
+      <PortfolioDock />
+      {/* Following a link far down the page passes behind a curtain of night. */}
+      <PageTransition />
     </main>
   );
 };

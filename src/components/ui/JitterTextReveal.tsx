@@ -18,7 +18,7 @@ export const JITTER_CONFIG = {
 interface GlyphData {
   width: number;
   height: number;
-  circles: { cx: number; cy: number; r: number; fill: string }[];
+  image: string;
 }
 
 // Global glyph cache for instantaneous rendering
@@ -31,19 +31,19 @@ function generateDottedGlyph(char: string): GlyphData {
 
   // Handle space
   if (char === ' ') {
-    const spaceData: GlyphData = { width: 34, height: 110, circles: [] };
+    const spaceData: GlyphData = { width: 34, height: 110, image: '' };
     glyphCache.set(char, spaceData);
     return spaceData;
   }
 
   if (typeof document === 'undefined') {
-    return { width: 40, height: 110, circles: [] };
+    return { width: 40, height: 110, image: '' };
   }
 
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) {
-    return { width: 40, height: 110, circles: [] };
+    return { width: 40, height: 110, image: '' };
   }
 
   const fontSize = 100;
@@ -112,7 +112,7 @@ function generateDottedGlyph(char: string): GlyphData {
   }
 
   if (rawCircles.length === 0) {
-    const emptyData: GlyphData = { width: Math.max(20, textWidth), height: fixedHeight, circles: [] };
+    const emptyData: GlyphData = { width: Math.max(20, textWidth), height: fixedHeight, image: '' };
     glyphCache.set(char, emptyData);
     return emptyData;
   }
@@ -120,23 +120,17 @@ function generateDottedGlyph(char: string): GlyphData {
   const pad = 2;
   const boxWidth = Math.max(10, maxX - minX + pad * 2);
 
-  const circles = rawCircles.map((c) => {
-    // Halftone gradient matching project-title-dotted.svg & text-scalable.svg
-    const lightness = Math.round(225 + c.alpha * 30);
-    return {
-      cx: parseFloat((c.cx - minX + pad).toFixed(1)),
-      cy: parseFloat((c.cy - fixedMinY).toFixed(1)),
-      r: parseFloat(c.r.toFixed(2)),
-      fill: `rgb(${lightness}, ${lightness}, ${lightness})`,
-    };
-  });
+  canvas.width = Math.round(boxWidth);
+  canvas.height = fixedHeight;
+  for (const dot of rawCircles) {
+    const shade = Math.round(225 + dot.alpha * 30);
+    ctx.fillStyle = `rgb(${shade}, ${shade}, ${shade})`;
+    ctx.beginPath();
+    ctx.arc(dot.cx - minX + pad, dot.cy - fixedMinY, dot.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
-  const glyphData: GlyphData = {
-    width: Math.round(boxWidth),
-    height: fixedHeight,
-    circles,
-  };
-
+  const glyphData = { width: canvas.width, height: fixedHeight, image: canvas.toDataURL() };
   glyphCache.set(char, glyphData);
   return glyphData;
 }
@@ -144,7 +138,7 @@ function generateDottedGlyph(char: string): GlyphData {
 const DottedGlyph: React.FC<{ char: string }> = ({ char }) => {
   const glyph = useMemo(() => generateDottedGlyph(char), [char]);
 
-  if (glyph.circles.length === 0) {
+  if (!glyph.image) {
     return (
       <span
         className="inline-block"
@@ -157,8 +151,9 @@ const DottedGlyph: React.FC<{ char: string }> = ({ char }) => {
   }
 
   return (
-    <svg
-      viewBox={`0 0 ${glyph.width} ${glyph.height}`}
+    <img
+      src={glyph.image}
+      alt=""
       className="inline-block overflow-visible select-none filter drop-shadow-[0_0_18px_rgba(255,255,255,0.25)]"
       style={{
         height: '1.08em',
@@ -166,11 +161,7 @@ const DottedGlyph: React.FC<{ char: string }> = ({ char }) => {
         verticalAlign: '-0.20em',
       }}
       aria-hidden="true"
-    >
-      {glyph.circles.map((c, i) => (
-        <circle key={i} cx={c.cx} cy={c.cy} r={c.r} fill={c.fill} />
-      ))}
-    </svg>
+    />
   );
 };
 
@@ -200,7 +191,7 @@ export const JitterTextReveal: React.FC<JitterTextRevealProps> = ({
   stagger,
   duration = 900,
   startScale = 2,
-  startBlur = 20,
+  startBlur = 0,
   as: Component = 'div',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -322,14 +313,14 @@ export const JitterTextReveal: React.FC<JitterTextRevealProps> = ({
     return lines.map((line) => {
       const words = line.split(' ');
       return words.map((word) => {
-        const letters = word.split('').map((char) => ({
+        const letters = (renderAsDots ? word.split('') : [word]).map((char) => ({
           char,
           index: globalIndex++,
         }));
         return letters;
       });
     });
-  }, [text]);
+  }, [text, renderAsDots]);
 
   const effectiveStagger =
     stagger ?? (renderAsDots ? JITTER_CONFIG.stagger : 14);
@@ -354,14 +345,14 @@ export const JitterTextReveal: React.FC<JitterTextRevealProps> = ({
                 return (
                   <span
                     key={index}
-                    className="inline-block transform-gpu"
+                    className="inline-block"
                     style={{
-                      opacity: isEntered ? 1 : 0,
-                      transform: isEntered
-                        ? `scale(1)`
+                      opacity: isEntered || reducedMotion ? 1 : 0,
+                      transform: isEntered || reducedMotion
+                        ? 'none'
                         : `scale(${startScale})`,
-                      filter: isEntered
-                        ? `blur(0px)`
+                      filter: isEntered || !startBlur || reducedMotion
+                        ? 'none'
                         : `blur(${startBlur}px)`,
                       transitionProperty: isEntered
                         ? 'opacity, transform, filter'

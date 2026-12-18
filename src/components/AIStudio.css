@@ -1,0 +1,163 @@
+/* ---------- Hero: the name on the left, a sphere of dots on the right, the services below ---------- */
+
+#ai-studio {
+  --hero-ease: cubic-bezier(0.19, 1, 0.22, 1);
+  --hero-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  min-height: calc(100svh - var(--dock-height) - env(safe-area-inset-bottom));
+  padding: clamp(84px, 12vh, 128px) clamp(20px, 4.2vw, 72px) clamp(18px, 3vh, 34px);
+  overflow: hidden;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  text-align: left;
+}
+.studio-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+}
+.studio-main {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: center;
+  column-gap: 2vw;
+}
+.studio-copy { position: relative; z-index: 2; }
+
+.studio-sub {
+  margin-bottom: clamp(14px, 1.8vw, 26px);
+  font-size: clamp(13px, .95vw, 15px);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* The name: solid and sharp. */
+#studio-title {
+  margin-left: -.05em;
+  font-family: inherit;
+  font-size: clamp(3rem, 7.4vw, 8.6rem);
+  font-weight: 500;
+  letter-spacing: -.055em;
+  line-height: .94;
+  white-space: nowrap;
+  color: white;
+}
+@media (forced-colors: active) { #studio-title { color: CanvasText; } }
+
+.studio-partners {
+  max-width: 52ch;
+  text-wrap: balance;
+  margin-top: clamp(18px, 2.2vw, 32px);
+  font-size: clamp(14px, 1.05vw, 17px);
+  line-height: 1.45;
+  color: var(--muted);
+  animation: studio-rise 1.1s var(--hero-ease) 1s both;
+}
+
+/* The sphere */
+.studio-orb {
+  display: block;
+  justify-self: center;
+  width: min(100%, 66vh, 680px);
+  aspect-ratio: 1;
+  height: auto;
+  color: var(--ink);
+  animation: studio-fade 1.6s ease-out .2s both;
+}
+@keyframes studio-fade { from { opacity: 0; } }
+@keyframes studio-rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* The services */
+#studio-services {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(16px, 2vw, 32px);
+}
+#studio-services::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--rule);
+  transform-origin: left center;
+  animation: studio-draw 1.4s var(--hero-ease) .4s both;
+}
+@keyframes studio-draw { from { transform: scaleX(0); } }
+
+.studio-link {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: .85em;
+  min-width: 0;
+  padding: clamp(16px, 1.6vw, 22px) 0 4px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color .45s var(--hero-soft);
+  animation: studio-rise 1s var(--hero-ease) calc(.7s + var(--i) * .08s) both;
+}
+.studio-index {
+  font-size: 12px;
+  letter-spacing: .04em;
+  font-variant-numeric: tabular-nums;
+}
+.studio-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(1rem, 1.35vw, 1.35rem);
+  font-weight: 500;
+  letter-spacing: -.02em;
+}
+.studio-arrow {
+  margin-left: auto;
+  opacity: 0;
+  transform: translateY(-.35em);
+  transition: opacity .35s, transform .6s var(--hero-ease);
+}
+.studio-link.is-on { color: var(--ink); }
+.studio-link.is-on .studio-arrow { opacity: 1; transform: none; }
+.studio-link:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+
+/* the line above the active service fills while the sphere holds its figure */
+.studio-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left center;
+  animation: studio-fill var(--cycle) linear both;
+}
+.studio-bar.is-held { animation: studio-draw .6s var(--hero-ease) both; }
+@keyframes studio-fill { from { transform: scaleX(0); } }
+#ai-studio:not([data-playing="true"]) .studio-bar { animation-play-state: paused; }
+
+@media (max-width: 1023px) {
+  .studio-main { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+}
+@media (max-width: 767px) {
+  #ai-studio { padding-top: 92px; }
+  .studio-main { grid-template-columns: 1fr; align-content: center; row-gap: 6px; }
+  .studio-orb { order: -1; width: min(78vw, 36svh); }
+  .studio-copy { text-align: center; }
+  #studio-title { margin-left: 0; font-size: clamp(2.7rem, 13.4vw, 4rem); }
+  .studio-partners { margin-inline: auto; }
+  #studio-services { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 22px; }
+  .studio-link:nth-child(n+3)::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--rule);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-partners, .studio-orb, #studio-services::before, .studio-link, .studio-bar { animation: none; }
+}
