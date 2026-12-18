@@ -1,4 +1,5 @@
-﻿import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
+import { DotEclipse } from './DotEclipse';
 import './ThemeSwitch.css';
 
 type Theme = 'light' | 'dark';
@@ -61,10 +62,10 @@ function geometry(button: HTMLElement) {
 }
 
 export function ThemeSwitch() {
-  const cut = useId().replace(/:/g, '');
   const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'));
   const flood = useRef<HTMLDivElement | null>(null);
   const busy = useRef(false);
+  const [lift, setLift] = useState(false);
 
   // The disc lives on the page itself, outside the bar and its blending.
   useEffect(() => {
@@ -128,24 +129,13 @@ export function ThemeSwitch() {
   };
 
   return (
-    <button type="button" className="theme-switch" data-next={next} aria-label={`Switch to ${next} theme`}
-      onClick={(e) => { void toggle(e.currentTarget); }}>
-      {/* An orb: with its ring of dots it is the sun; a shadow sliding across makes it the moon. */}
-      <svg className="ts-icon" viewBox="-12 -12 24 24" width="18" height="18" aria-hidden="true">
-        <mask id={cut}>
-          <rect x="-12" y="-12" width="24" height="24" fill="#fff" />
-          <circle className="ts-shade" r="5.6" fill="#000" />
-        </mask>
-        <circle className="ts-core" r="5.4" fill="currentColor" mask={`url(#${cut})`} />
-        <g className="ts-rays">
-          {Array.from({ length: 8 }, (_, i) => (
-            <g key={i} style={{ transform: `rotate(${i * 45}deg)` }}>
-              <circle className="ts-ray" cy="-9.4" r="1.35" fill="currentColor" style={{ '--k': i } as CSSProperties} />
-            </g>
-          ))}
-        </g>
-      </svg>
-      <span className="ts-label">
+    <button type="button" className="theme-switch" data-theme-now={theme} aria-label={`Switch to ${next} theme`}
+      onClick={(e) => { void toggle(e.currentTarget); }}
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setLift(true); }} onPointerLeave={() => setLift(false)}
+      onFocus={(e) => setLift(e.currentTarget.matches(':focus-visible'))} onBlur={() => setLift(false)}>
+      {/* The orb shows the theme you are in: a sun of dots, or a crescent moon of them. */}
+      <DotEclipse moon={theme === 'dark'} lift={lift} className="ts-orb" />
+      <span className="ts-hint" aria-hidden="true">
         <span key={next} className="ts-word">{next === 'light' ? 'Light' : 'Dark'}</span>
       </span>
     </button>

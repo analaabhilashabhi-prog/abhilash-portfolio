@@ -161,25 +161,19 @@ html:not(.tm-ready) #studio-title { opacity: 0; }
 .tm-nav.has-brand .tm-nav__brand,
 .tm-nav.is-open .tm-nav__brand { opacity: 1; transform: none; }
 
-/* The theme switch, as the bar's pill. */
+/* The theme switch: no pill, no box; an orb of dots in the bar's own ink (ThemeSwitch.css). */
 .tm-nav__bar .theme-switch {
-  position: static;
+  position: relative;
   inset: auto;
   justify-self: end;
   min-height: 0;
-  gap: 0.5rem;
-  padding: 11px 20px;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
-  background: #fff;
-  color: #141314;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
   font-family: var(--tm-font);
-  font-size: 16px;
-  line-height: 1.1;
-  transition: transform 0.4s var(--tm-ease);
 }
-.tm-nav__bar .theme-switch:active { transform: scale(0.96); }
-.tm-nav.is-glass .tm-nav__bar .theme-switch { background: var(--ink, #141314); color: var(--paper, #fff); }
 
 /* The menu: a curtain of frosted glass that drops from the top over the page, which shows
    through it blurred, its shapes and colours still there. */
@@ -294,7 +288,6 @@ html:not(.tm-ready) #studio-title { opacity: 0; }
 @media (max-width: 767px) {
   .tm-nav__toggle { font-size: 15px; }
   .tm-nav__brand { font-size: 20px; }
-  .tm-nav__bar .theme-switch { padding: 9px 15px; font-size: 14px; }
   .tm-nav__inner { grid-template-columns: 1fr; row-gap: 32px; }
   .tm-nav__cols { grid-template-columns: 1fr; gap: 6px; }
   .tm-nav__card { aspect-ratio: 16 / 9; }
