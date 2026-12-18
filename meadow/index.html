@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101810"><title>Meadow</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101810;color:white;font:14px system-ui,sans-serif}
+main{height:100vh;height:100dvh;position:relative;overflow:auto;overscroll-behavior:contain}
+.scene{position:relative;width:100%;height:100%;overflow:hidden}
+.scene img,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+@media(orientation:portrait){.scene{height:auto;aspect-ratio:16/9}}
+nav{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:6px;transition:opacity .3s}main.quiet nav:not(:focus-within):not(:hover){opacity:0}
+button{border:1px solid #ffffff50;background:#112016ac;color:white;border-radius:2rem;min-height:40px;padding:0 1rem;font:inherit;cursor:pointer}button:focus-visible{outline:2px solid white;outline-offset:2px}button[hidden],canvas[hidden]{display:none}
+.track{height:330%;position:relative}.stage{position:sticky;top:0;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden}
+.leaf{position:absolute;inset-block:0;width:85%;height:100%;object-fit:fill;pointer-events:none;will-change:transform}
+.left{left:-1%;transform:translateX(-101%)}.right{right:-1%;transform:translateX(101%)}
+.hint{position:absolute;bottom:16px;left:20px;font-size:13px;color:white;text-shadow:0 1px 5px #000;margin:0;pointer-events:none}
+</style></head><body><main tabindex="0" aria-label="Scroll through the meadow"><div class="track"><div class="stage"><div class="scene"><img src="./meadow.webp" alt="Pink wildflowers on sunlit green hills beneath towering white clouds"><canvas aria-hidden="true" hidden></canvas></div><img class="leaf left" alt="" src="./banana-left.webp"><img class="leaf right" alt="" src="./banana-right.webp"><p class="hint">Scroll to explore ?</p><nav aria-label="Scene controls"><button id="motion" hidden>Pause</button><button id="full" hidden>Fullscreen</button></nav></div></div></main><script type="module" src="./scene.js"></script></body></html>
