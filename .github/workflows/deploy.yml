@@ -1,5 +1,7 @@
-# Builds the site and publishes it to GitHub Pages on every push to main.
-name: Publish to GitHub Pages
+# On every push to main: build the site and save the result to the `live` branch.
+# The Oracle server checks that branch every 5 minutes and serves the new version
+# at https://analaabhilash.duckdns.org (see /usr/local/bin/portfolio-sync.sh on the server).
+name: Build for the live site
 
 on:
   push:
@@ -10,11 +12,11 @@ permissions:
   contents: write
 
 concurrency:
-  group: pages
+  group: live
   cancel-in-progress: true
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,11 +26,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-        env:
-          BASE_PATH: /${{ github.event.repository.name }}/
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
-          publish_branch: gh-pages
+          publish_branch: live
           force_orphan: true
+          commit_message: Live build of ${{ github.sha }}
