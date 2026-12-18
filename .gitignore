@@ -28,6 +28,8 @@ frame_*.jpg
 *.mp4
 !public/final-video.mp4
 !public/technicalhub-insights.mp4
+# the site's own videos are part of every build
+!public/**/*.mp4
 
 # Python
 __pycache__/
