@@ -20,6 +20,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Videos live in Git LFS. Cache them so a build only downloads a video when it changes.
+      - run: git lfs ls-files --long | cut -d' ' -f1 | sort > .lfs-ids
+      - uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-ids') }}
+          restore-keys: lfs-
+      - run: git lfs pull
+      - name: Stop if any video is still a placeholder
+        run: |
+          if find public -name '*.mp4' -size -1k | grep .; then echo "LFS videos missing"; exit 1; fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
