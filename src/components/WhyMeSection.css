@@ -31,34 +31,44 @@
 
 .why-rail li:last-child { border-inline-end: 1px solid #333; }
 
-/* Where I've worked: an editorial table. Each role is a row under a hairline that draws in
-   as it arrives: dates, company and role, what I did, and the result with its dot motion. */
+/* Where I've worked: one chapter per role. A quiet mono line says when and as what; the company
+   is set large, with its result answering it across the row; the story sits beneath the name,
+   and a hairline meter under the figure fills to the same share as the figure counts up. */
 .work-history {
   --work-pad: 24px;
+  --work-ease: cubic-bezier(.19, 1, .22, 1);
+  --work-big: clamp(2.9rem, 6.6vw, 8rem);
   width: 100%;
   max-width: 1720px;
-  margin: clamp(5rem, 9vw, 10rem) auto 0;
+  margin: clamp(6rem, 11vw, 12rem) auto 0;
   padding-inline: var(--work-pad);
   color: var(--ink, #fff);
+  counter-reset: work;
 }
 @media (min-width: 640px) { .work-history { --work-pad: 40px; } }
 @media (min-width: 768px) { .work-history { --work-pad: 48px; } }
 @media (min-width: 1024px) { .work-history { --work-pad: 64px; } }
 @media (min-width: 1280px) { .work-history { --work-pad: 80px; } }
 .work-history h3 {
-  margin: 0 0 clamp(2rem, 4vw, 3.5rem);
-  font: 400 clamp(2rem, 3.4vw, 3.4rem) / 1.02 var(--tm-font, inherit);
-  letter-spacing: -.035em;
+  margin: 0 0 clamp(2.5rem, 5vw, 5rem);
+  font: 500 clamp(2.25rem, 4.2vw, 4.75rem) / 1 var(--tm-font, inherit);
+  letter-spacing: -.05em;
 }
+
 .work-story {
+  counter-increment: work;
   position: relative;
   display: grid;
-  grid-template-columns: minmax(8.5rem, 1fr) minmax(0, 2.3fr) minmax(0, 2.3fr) minmax(12rem, 1.5fr);
-  gap: 1.5rem clamp(1.5rem, 3vw, 3.5rem);
-  align-items: start;
-  padding-block: clamp(2rem, 3.6vw, 3.5rem);
-  transition: opacity .5s cubic-bezier(.3, .9, .1, 1);
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 25rem);
+  grid-template-areas:
+    "meta   meta"
+    "name   result"
+    "copy   result";
+  column-gap: clamp(2rem, 6vw, 8rem);
+  padding-block: clamp(1.4rem, 2vw, 2rem) clamp(3.5rem, 6vw, 6.5rem);
+  transition: opacity .6s var(--work-ease);
 }
+/* The hairline above each chapter (and under the last) draws in as it arrives. */
 .work-story::before, .work-story:last-child::after {
   content: "";
   position: absolute;
@@ -68,22 +78,108 @@
   background: var(--rule, #333);
   transform: scaleX(0);
   transform-origin: 0 50%;
-  transition: transform 1.2s cubic-bezier(.3, .9, .1, 1);
+  transition: transform 1.4s var(--work-ease);
 }
 .work-story::before { top: 0; }
 .work-story:last-child::after { bottom: 0; transition-delay: .15s; }
 .work-story[data-visible=true]::before, .work-story[data-visible=true]:last-child::after { transform: none; }
-.work-dates { margin: .55em 0 0; color: var(--muted, #bbb); font-size: .875rem; font-variant-numeric: tabular-nums; }
-.work-story h4 { margin: 0; font-size: clamp(2rem, 3.6vw, 3.6rem); font-weight: 400; line-height: 1; letter-spacing: -.055em; }
-.work-role { margin-top: .7rem; color: var(--muted, #bbb); }
-.work-copy { margin: .35em 0 0; max-width: 44ch; line-height: 1.6; color: var(--muted, #bbb); }
-.work-result p { margin: 0; }
-.work-result strong, .work-result p span { display: block; }
-.work-result strong { font-size: clamp(3.2rem, 5.6vw, 5.6rem); line-height: .9; letter-spacing: -.07em; font-weight: 500; }
-.work-result p span { margin-top: .55rem; color: var(--muted, #bbb); font-size: .9375rem; line-height: 1.35; }
-/* the dot motion sits small, just above its number */
-.work-motion { position: relative; display: block; width: 130px; height: 64px; margin: -14px 0 -6px -2px; transform: scale(.62); transform-origin: 0 50%; }
+
+/* When and as what: one quiet line in the mono, the chapter's number leading it. */
+.work-meta {
+  grid-area: meta;
+  display: flex;
+  align-items: baseline;
+  gap: .5rem 2rem;
+  margin-bottom: clamp(2.5rem, 5vw, 5rem);
+  font: 450 clamp(.7rem, .72vw, .8rem) / 1.4 var(--font-mono, ui-monospace, monospace);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.work-meta::before {
+  content: counter(work, decimal-leading-zero);
+  min-width: 2.5em;
+  color: var(--ink, #fff);
+}
+.work-meta p { margin: 0; color: var(--muted, #bbb); }
+.work-meta .work-role { margin-left: auto; text-align: right; }
+
+.work-story h4 {
+  grid-area: name;
+  align-self: end;
+  margin: 0;
+  font-size: var(--work-big);
+  font-weight: 500;
+  line-height: .86;
+  letter-spacing: -.06em;
+  transition: transform .8s var(--work-ease);
+}
+.work-copy {
+  grid-area: copy;
+  max-width: 46ch;
+  margin: clamp(1.75rem, 2.6vw, 2.75rem) 0 0;
+  font-size: clamp(1rem, 1.05vw, 1.1875rem);
+  line-height: 1.6;
+  color: var(--muted, #bbb);
+  text-wrap: pretty;
+}
+
+/* The result: the figure, its meter, and what it measured. */
+.work-result { grid-area: result; display: flex; flex-direction: column; }
+.work-figure { margin: 0; }
+.work-figure strong {
+  display: block;
+  font-size: var(--work-big);
+  font-weight: 500;
+  line-height: .86;
+  letter-spacing: -.065em;
+  font-variant-numeric: tabular-nums;
+}
+.work-story .work-figure strong span { display: inline; color: inherit; margin: 0; font-size: inherit; }
+.work-meter {
+  position: relative;
+  display: block;
+  height: 1px;
+  margin-top: clamp(1.75rem, 2.6vw, 2.75rem);
+  background: var(--rule, #333);
+  overflow: visible;
+}
+.work-meter i {
+  position: absolute;
+  inset: -1px auto -1px 0;
+  width: calc(var(--v, 0) * 100%);
+  background: var(--ink, #fff);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 1.6s cubic-bezier(.16, 1, .3, 1) .05s;
+}
+/* a small tick where the share ends */
+.work-meter i::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--ink, #fff);
+}
+.work-result[data-counted=true] .work-meter i { transform: none; }
+.work-note {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  margin: 1.1rem 0 0;
+  font-size: .9375rem;
+  line-height: 1.35;
+  color: var(--muted, #bbb);
+}
+.work-note > span:last-child { color: var(--muted, #bbb); }
+
+/* the dot motion, small, leading its label */
+.work-motion { position: relative; flex: none; display: block; width: 130px; height: 64px; margin: -22px -75px -22px -1px; transform: scale(.42); transform-origin: 0 50%; }
 .work-motion i { position: absolute; top: 23px; width: 19px; height: 19px; border-radius: 50%; background: currentColor; animation-play-state: paused; }
+.work-note .work-motion { color: var(--ink, #fff); }
 .work-motion i:nth-child(2){left:32px}
 .work-motion i:nth-child(3){left:64px}
 .work-motion i:nth-child(4){left:96px}
@@ -97,27 +193,33 @@
 .work-ranking i:nth-child(4){--rise:-23px}
 @keyframes work-sort { 0%,16%,94%,100% {transform:translateY(0)} 44%,72% {transform:translateY(var(--rise))} }
 .work-story[data-visible=true] .work-motion i { animation-play-state:running; }
-/* The row under the pointer stays; the others step back. */
+
+/* The chapter under the pointer stays; the other steps back, and its name leans in a touch. */
 @media (hover: hover) and (min-width: 1024px) {
-  .work-history:has(.work-story:hover) .work-story:not(:hover) { opacity: .4; }
+  .work-history:has(.work-story:hover) .work-story:not(:hover) { opacity: .32; }
+  .work-story:hover h4 { transform: translateX(.08em); }
 }
-/* Narrower: company and result on one line, dates above, the story below. */
+
+/* Narrower: the figure drops under the name, its meter and note beside the story. */
 @media (max-width: 1023px) {
-  .work-story { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "dates dates" "name result" "copy copy"; }
-  .work-dates { grid-area: dates; margin: 0; }
-  .work-name { grid-area: name; }
-  .work-copy { grid-area: copy; max-width: 60ch; }
-  .work-result { grid-area: result; text-align: right; }
-  .work-motion { margin-left: auto; transform-origin: 100% 50%; }
+  .work-story {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "meta" "name" "result" "copy";
+  }
+  .work-result { margin-top: clamp(1.5rem, 4vw, 2.5rem); }
+  .work-figure strong { font-size: clamp(2.6rem, 11vw, 5rem); }
+  .work-copy { max-width: 60ch; }
 }
 @media (max-width: 560px) {
-  .work-story { grid-template-columns: 1fr; grid-template-areas: "dates" "name" "copy" "result"; }
-  .work-result { text-align: left; }
-  .work-motion { margin-left: -2px; transform-origin: 0 50%; }
+  .work-meta { flex-wrap: wrap; gap: .4rem 1rem; margin-bottom: 2rem; }
+  .work-meta .work-role { flex-basis: 100%; margin-left: 2.5em; padding-left: 1rem; text-align: left; }
+  .work-story h4 { font-size: clamp(2.6rem, 12vw, 3.5rem); }
 }
 @media (prefers-reduced-motion:reduce) {
   .work-story[data-visible] .work-motion i { animation-play-state:paused; animation-delay:-2s; }
   .work-story::before, .work-story:last-child::after { transform: none; transition: none; }
+  .work-meter i { transform: none; transition: none; }
+  .work-story h4 { transition: none; }
 }
 
 

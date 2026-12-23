@@ -79,7 +79,8 @@ export function PaintBall({ step, className }: { step: number; className?: strin
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
-    const gl = el.getContext('webgl', { premultipliedAlpha: true, antialias: true, alpha: true });
+    // no MSAA: one full-screen quad has no edges for it to smooth, only a cost per pixel
+    const gl = el.getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true, powerPreference: 'high-performance' });
     if (!gl) return;
     const compile = (type: number, src: string) => {
       const sh = gl.createShader(type)!;
@@ -112,12 +113,22 @@ export function PaintBall({ step, className }: { step: number; className?: strin
     let last = performance.now();
     const t0 = last;
 
+    // The ball's size comes from a ResizeObserver, never read inside the frame (a read there
+    // forces the page's style and layout mid-frame). The paint is soft noise with a feathered
+    // edge, so it renders at 0.8 of the screen's pixels and the browser scales it up unseen.
+    let cssW = el.clientWidth;
     const size = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const w = Math.round(el.clientWidth * dpr);
-      if (el.width !== w) { el.width = w; el.height = w; }
-      gl.viewport(0, 0, el.width, el.height);
+      const dpr = Math.min(2, window.devicePixelRatio || 1) * 0.8;
+      const w = Math.max(1, Math.round(cssW * dpr));
+      if (el.width !== w) { el.width = w; el.height = w; gl.viewport(0, 0, w, w); }
     };
+    size();
+    const ro = new ResizeObserver(([entry]) => {
+      cssW = entry.contentRect.width;
+      size();
+      kick();
+    });
+    ro.observe(el);
     const draw = (now: number) => {
       raf = 0;
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -144,6 +155,7 @@ export function PaintBall({ step, className }: { step: number; className?: strin
     return () => {
       visible = false;
       io.disconnect();
+      ro.disconnect();
       window.clearInterval(poke);
       document.removeEventListener('visibilitychange', kick);
       cancelAnimationFrame(raf);

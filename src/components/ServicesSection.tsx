@@ -2,15 +2,16 @@
 import { createPortal } from 'react-dom';
 import './ServicesSection.css';
 import { asset } from '../asset';
+import { SERVICE_OUTCOMES } from './serviceCopy';
 
 const services = [
-  { name: 'S&OP', href: '#svc-sop', outcome: 'A shared view for planning meetings.',
+  { name: 'S&OP', href: '#svc-sop', outcome: SERVICE_OUTCOMES['S&OP'],
     film: asset('/sop/planning-study-spaced-1080p60.mp4'), poster: asset('/sop/planning-study.webp') },
-  { name: 'Data Analytics', href: '#svc-data', outcome: 'Reports that explain what changed.',
+  { name: 'Data Analytics', href: '#svc-data', outcome: SERVICE_OUTCOMES['Data Analytics'],
     film: asset('/analytics/analytics-1080p60.mp4'), poster: asset('/analytics/analytics.webp') },
-  { name: 'Automation', href: '#svc-auto', outcome: 'Less time spent preparing the same report.',
+  { name: 'Automation', href: '#svc-auto', outcome: SERVICE_OUTCOMES['Automation'],
     film: asset('/automation/automation-1080p60.mp4'), poster: asset('/automation/automation.webp') },
-  { name: 'AI Enablement', href: '#svc-ai', outcome: 'AI that fits the way your team works.',
+  { name: 'AI Enablement', href: '#svc-ai', outcome: SERVICE_OUTCOMES['AI Enablement'],
     film: asset('/ai/implementation-1080p60.mp4'), poster: asset('/ai/implementation.webp') },
 ];
 

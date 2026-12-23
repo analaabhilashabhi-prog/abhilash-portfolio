@@ -53,9 +53,7 @@
 .case-intro {text-align:center;margin-bottom:1.4rem;}
 .case-selector {display:flex;justify-content:center;gap:2rem;margin-bottom:clamp(1.4rem,3vw,3rem);}
 .case-selector a {display:inline-flex;align-items:center;min-height:44px;gap:.6rem;color:var(--muted);scroll-margin-top:2rem;}
-.case-selector a::before {content:"";width:.45rem;height:.45rem;background:currentColor;border-radius:50%;opacity:0;}
 .case-selector a[aria-current] {color:var(--ink);font-weight:600;}
-.case-selector a[aria-current]::before {opacity:1;background:#28b77c;}
 .case-selector a:hover {text-decoration:underline;text-underline-offset:.3em;}
 .case-cinema figure {display:grid;grid-template-columns:1fr auto;gap:.3rem 1.5rem;align-items:center;}
 .case-cinema video {grid-column:1/-1;object-fit:contain;}

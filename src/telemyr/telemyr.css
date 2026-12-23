@@ -16,7 +16,7 @@
   --tm-pad: clamp(20px, 2.8125vw, 64px);
   --tm-nav-drop: clamp(8px, 1.1vh, 14px);
   --tm-nav-h: calc(clamp(60px, 6.5vh, 76px) + var(--tm-nav-drop));
-  --tm-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --tm-font: var(--font-body);
   --tm-dot-ink: #fff;
 }
 [data-theme=light] { --tm-dot-ink: #0d0d0d; }
@@ -33,13 +33,14 @@
 /* ---------- Letters ---------- */
 
 /* Each letter rises from just below its line (above, stepping back), tilted a few degrees
-   about its foot, and settles on the spring as it fades up; leaving, it lifts away. */
+   about its foot, and settles on the spring as it fades up; leaving, it lifts away. Only
+   transform and opacity move, which the compositor runs off the main thread: a blur on
+   each letter would give every one its own GPU surface while the headings come and go. */
 .tm-chars .pw { display: inline-block; white-space: nowrap; }
 .tm-chars .pc { display: inline-block; transform-origin: 0% 100%; }
 .tm-chars:not(.is-in):not(.is-out) .pc {
   opacity: 0;
   transform: translateY(calc(var(--dir, 1) * 0.4em)) rotate(calc(var(--dir, 1) * 6deg));
-  filter: blur(0.02em);
 }
 .tm-chars.is-in .pc {
   opacity: 1;
@@ -47,17 +48,14 @@
   filter: none;
   transition:
     transform 1s var(--tm-spring) calc(var(--lead, 0ms) + var(--e, 0ms)),
-    opacity 0.65s var(--tm-soft) calc(var(--lead, 0ms) + var(--e, 0ms)),
-    filter 0.45s ease-out calc(var(--lead, 0ms) + var(--e, 0ms));
+    opacity 0.65s var(--tm-soft) calc(var(--lead, 0ms) + var(--e, 0ms));
 }
 .tm-chars.is-out .pc {
   opacity: 0;
   transform: translateY(calc(var(--dir, 1) * -0.22em));
-  filter: blur(0.03em);
   transition:
     transform 0.35s cubic-bezier(0.45, 0, 0.55, 1) var(--d, 0ms),
-    opacity 0.28s ease var(--d, 0ms),
-    filter 0.28s ease var(--d, 0ms);
+    opacity 0.28s ease var(--d, 0ms);
 }
 
 /* The hero's name: a softer, slower arrival, each letter coming out of a blur. */
@@ -233,6 +231,9 @@ html:not(.tm-ready) #studio-title { opacity: 0; }
   animation: tm-paint 14s ease-in-out infinite alternate;
 }
 @keyframes tm-paint { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+/* Background position is painted on the main thread every frame: the paint drifts only while
+   the menu is open, not all the time behind it while the page scrolls. */
+.tm-nav:not(.is-open) .tm-nav__card { animation-play-state: paused; }
 .tm-nav__card::before {
   content: '';
   position: absolute;
@@ -422,8 +423,11 @@ html:not(.tm-ready) #studio-title { opacity: 0; }
 /* While the night is behind the dock, the dock is night too. */
 .portfolio-dock { transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease; }
 html[data-night] .portfolio-dock { background: #05070d; color: #f2f2ef; border-color: #1b1f2a; }
-html[data-night] .portfolio-dock > * { border-color: #1b1f2a; }
-html[data-night] .portfolio-dock > :hover { background-color: #10141f; }
+/* Named children, never "> *" or a bare ":hover": with the flag on <html>, a selector that
+   ends in either makes the browser restyle the whole page each time night falls or lifts. */
+html[data-night] .portfolio-dock > a,
+html[data-night] .portfolio-dock > .tm-dock-glow { border-color: #1b1f2a; }
+html[data-night] .portfolio-dock > a:hover { background-color: #10141f; }
 
 /* ---------- Dots ---------- */
 
@@ -923,8 +927,8 @@ a:hover > .tm-arrow--out, a:focus-visible > .tm-arrow--out { translate: 2px -2px
    moment after it stops), leaving every frame to the scroll. */
 .portfolio-dock { will-change: transform; }
 .portfolio-dock > * { will-change: transform; contain: layout paint; }
-html[data-scrolling] .portfolio-dock *,
-html[data-scrolling] .portfolio-dock > *::before { animation-play-state: paused !important; }
+.portfolio-dock[data-scrolling] *,
+.portfolio-dock[data-scrolling] > *::before { animation-play-state: paused !important; }
 
 /* ---------- Page transition ---------- */
 

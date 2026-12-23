@@ -100,7 +100,10 @@ export function Horizon() {
       const dx = window.innerWidth * 0.35;
       const sag = R - Math.sqrt(Math.max(0, R * R - dx * dx));
       const dockLine = vh - 40;
-      const night = target > 0.6 && box.top + sag < dockLine && box.bottom - sag > dockLine;
+      // ...and not once the page's sheet has risen over the night behind the dock.
+      const sheet = document.getElementById('portfolio-section');
+      const night = target > 0.6 && box.top + sag < dockLine && box.bottom - sag > dockLine
+        && (!sheet || sheet.getBoundingClientRect().top > dockLine);
       document.documentElement.toggleAttribute('data-night', night);
     };
 
@@ -117,8 +120,16 @@ export function Horizon() {
       if (shown !== target) fadeFrame = requestAnimationFrame(fade);
     };
 
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(render); };
-    const resize = () => { measure(); schedule(); };
+    // Only while the horizon is on or near the screen: elsewhere on the page a scroll frame
+    // asks it for no layout at all. Leaving, it settles once more (night off, words put away).
+    let near = true;
+    const schedule = () => { if (near && !frame) frame = requestAnimationFrame(render); };
+    const resize = () => { measure(); if (near) schedule(); };
+    const watch = new IntersectionObserver(([entry]) => {
+      near = entry.isIntersecting;
+      if (!frame) frame = requestAnimationFrame(render);
+    }, { rootMargin: '100% 0px' });
+    watch.observe(root);
     measure();
     render();
     shown = target;
@@ -132,6 +143,7 @@ export function Horizon() {
     return () => {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', resize);
+      watch.disconnect();
       cancelAnimationFrame(frame);
       cancelAnimationFrame(fadeFrame);
       document.documentElement.removeAttribute('data-night');

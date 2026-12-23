@@ -40,8 +40,17 @@ export function ReasonsProcess({ reasons }: { reasons: readonly Reason[] }) {
     let stepAt = -Infinity; // when the last step was taken
     let inside = false; // whether the last wheel event was over the pinned stage
 
-    const span = () => window.innerHeight * STEP;
-    const offset = () => -track.getBoundingClientRect().top;
+    // Where the runway starts on the page, measured only when something's size changes, so
+    // a wheel turn or a scroll frame never asks the browser for layout.
+    let top = 0;
+    let vh = window.innerHeight;
+    const measure = () => { top = track.getBoundingClientRect().top + window.scrollY; vh = window.innerHeight; };
+    measure();
+    const sizes = new ResizeObserver(() => { measure(); schedule(); });
+    sizes.observe(document.body);
+    sizes.observe(track);
+    const span = () => vh * STEP;
+    const offset = () => window.scrollY - top;
     const nearest = () => Math.min(n - 1, Math.max(0, Math.round(offset() / span())));
 
     const read = () => {
@@ -121,14 +130,16 @@ export function ReasonsProcess({ reasons }: { reasons: readonly Reason[] }) {
     };
 
     window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
+    const onResize = () => { measure(); schedule(); };
+    window.addEventListener('resize', onResize);
     // capture: decided before smooth scrolling sees the event
     window.addEventListener('wheel', onWheel, { passive: false, capture: true });
     window.addEventListener('keydown', onKey);
     read();
     return () => {
       window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      window.removeEventListener('resize', onResize);
+      sizes.disconnect();
       window.removeEventListener('wheel', onWheel, { capture: true });
       window.removeEventListener('keydown', onKey);
       cancelAnimationFrame(frame);

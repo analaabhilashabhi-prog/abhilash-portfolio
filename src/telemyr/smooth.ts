@@ -27,17 +27,24 @@ export function useSmoothScroll() {
       prevent: (node) => node.nodeName === 'DIALOG' || node.id === 'tm-menu',
     });
     lenis = instance;
-    // html[data-scrolling] while the page moves, for anything that should keep still meanwhile
-    const root = document.documentElement;
+    // .portfolio-dock[data-scrolling] while the page moves, so the dock's icons keep still
+    // meanwhile. The flag sits on the dock, not on <html>: flipping an attribute on the root
+    // makes the browser restyle all ~4,000 elements of the page (a 60-90ms frame, felt as a
+    // hitch each time a scroll starts and stops), while on the dock only its tiles restyle.
+    let dock: Element | null = null;
     let settle = 0;
+    const flag = (on: boolean) => {
+      if (!dock || !dock.isConnected) dock = document.querySelector('.portfolio-dock');
+      if (dock && dock.hasAttribute('data-scrolling') !== on) dock.toggleAttribute('data-scrolling', on);
+    };
     instance.on('scroll', () => {
-      if (!root.hasAttribute('data-scrolling')) root.setAttribute('data-scrolling', '');
+      flag(true);
       clearTimeout(settle);
-      settle = window.setTimeout(() => root.removeAttribute('data-scrolling'), 200);
+      settle = window.setTimeout(() => flag(false), 200);
     });
     return () => {
       clearTimeout(settle);
-      root.removeAttribute('data-scrolling');
+      flag(false);
       instance.destroy();
       if (lenis === instance) lenis = null;
     };

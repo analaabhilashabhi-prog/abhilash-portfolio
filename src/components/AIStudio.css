@@ -1,77 +1,146 @@
-/* ---------- Hero: the name on the left, a sphere of dots on the right, the services below ---------- */
+/* ---------- Hero: the name set large, an instrument panel drawing the work, the services below ---------- */
 
 #ai-studio {
   --hero-ease: cubic-bezier(0.19, 1, 0.22, 1);
   --hero-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --panel: min(42vw, calc(100svh - var(--dock-height) - 290px), 640px);
   display: flex;
   min-height: calc(100svh - var(--dock-height) - env(safe-area-inset-bottom));
   padding: clamp(84px, 12vh, 128px) clamp(20px, 4.2vw, 72px) clamp(18px, 3vh, 34px);
   overflow: hidden;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--font-heading);
   text-align: left;
 }
 .studio-shell {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 1520px;
+  max-width: 1560px;
   margin: 0 auto;
 }
 .studio-main {
   position: relative;
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  grid-template-columns: minmax(0, 1fr) var(--panel);
   align-items: center;
-  column-gap: 2vw;
+  column-gap: clamp(24px, 4vw, 80px);
+  padding-bottom: clamp(20px, 4vh, 48px);
 }
-.studio-copy { position: relative; z-index: 2; }
+.studio-copy { position: relative; z-index: 2; will-change: transform, opacity; }
 
 .studio-sub {
-  margin-bottom: clamp(14px, 1.8vw, 26px);
+  margin-bottom: clamp(18px, 2.4vw, 34px);
   font-size: clamp(13px, .95vw, 15px);
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
-/* The name: solid and sharp. */
+/* The name: two lines, large, solid and sharp. */
 #studio-title {
-  margin-left: -.05em;
+  width: min-content;
+  margin-left: -.06em;
   font-family: inherit;
-  font-size: clamp(3rem, 7.4vw, 8.6rem);
+  font-size: clamp(3.4rem, 9.4vw, 11.5rem);
   font-weight: 500;
-  letter-spacing: -.055em;
-  line-height: .94;
-  white-space: nowrap;
+  letter-spacing: -.065em;
+  line-height: .84;
   color: white;
 }
 @media (forced-colors: active) { #studio-title { color: CanvasText; } }
 
 .studio-partners {
   max-width: 52ch;
-  text-wrap: balance;
-  margin-top: clamp(18px, 2.2vw, 32px);
+  margin-top: clamp(22px, 2.8vw, 40px);
   font-size: clamp(14px, 1.05vw, 17px);
   line-height: 1.45;
   color: var(--muted);
   animation: studio-rise 1.1s var(--hero-ease) 1s both;
 }
 
-/* The sphere */
+/* ---------- The instrument panel ---------- */
+
+.studio-panel {
+  position: relative;
+  width: var(--panel);
+  margin: 0;
+  justify-self: end;
+  will-change: transform;
+  animation: studio-fade 1.6s ease-out .2s both;
+}
 .studio-orb {
   display: block;
-  justify-self: center;
-  width: min(100%, 66vh, 680px);
+  width: 100%;
   aspect-ratio: 1;
   height: auto;
   color: var(--ink);
-  animation: studio-fade 1.6s ease-out .2s both;
+  cursor: pointer;
 }
+/* Corner ticks frame the drawing like a viewfinder; they draw in, and lean out on hover. */
+.studio-tick {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--ink);
+  opacity: .5;
+  transition: transform .7s var(--hero-ease), opacity .5s ease;
+  animation: studio-tick 1s var(--hero-ease) .6s both;
+}
+.studio-tick.is-tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.studio-tick.is-tr { top: 0; right: 0; border-width: 1px 1px 0 0; }
+.studio-tick.is-bl { bottom: 3.2rem; left: 0; border-width: 0 0 1px 1px; }
+.studio-tick.is-br { bottom: 3.2rem; right: 0; border-width: 0 1px 1px 0; }
+@keyframes studio-tick { from { opacity: 0; transform: scale(2.2); } }
+.studio-panel:hover .studio-tick { opacity: 1; }
+.studio-panel:hover .is-tl { transform: translate(-6px, -6px); }
+.studio-panel:hover .is-tr { transform: translate(6px, -6px); }
+.studio-panel:hover .is-bl { transform: translate(-6px, 6px); }
+.studio-panel:hover .is-br { transform: translate(6px, 6px); }
+
+/* The caption under the drawing: which service it is drawing, and what it is for. */
+.studio-caption {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.1rem;
+  height: 3.2rem;
+  border-top: 1px solid var(--rule);
+  font: 450 clamp(11px, .74vw, 12.5px) / 1.3 var(--font-mono);
+  letter-spacing: .06em;
+  color: var(--muted);
+  animation: studio-rise 1s var(--hero-ease) 1.1s both;
+}
+.studio-caption__index { color: var(--ink); font-variant-numeric: tabular-nums; }
+.studio-caption__index i { margin: 0 .35em; font-style: normal; color: var(--muted); }
+.studio-caption__line { position: relative; overflow: hidden; height: 1.3em; }
+.studio-caption__text {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  animation: studio-caption .8s var(--hero-ease) both;
+}
+.studio-caption__text b { font-weight: 500; color: var(--ink); text-transform: uppercase; letter-spacing: .12em; margin-right: .6em; }
+.studio-caption__text span { font-family: var(--font-body); letter-spacing: 0; font-size: 1.05em; }
+@keyframes studio-caption { from { transform: translateY(105%); opacity: 0; } }
+.studio-steps { display: flex; gap: 5px; }
+.studio-steps i {
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--rule);
+  transition: width .6s var(--hero-ease), background-color .4s ease;
+}
+.studio-steps i.is-past { background: var(--muted); }
+.studio-steps i.is-on { width: 18px; background: var(--ink); }
+
 @keyframes studio-fade { from { opacity: 0; } }
 @keyframes studio-rise { from { opacity: 0; transform: translateY(14px); } }
 
-/* The services */
+/* ---------- The services ---------- */
+
 #studio-services {
   position: relative;
   display: grid;
@@ -92,7 +161,7 @@
 .studio-link {
   position: relative;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: .85em;
   min-width: 0;
   padding: clamp(16px, 1.6vw, 22px) 0 4px;
@@ -113,18 +182,34 @@
   font-size: clamp(1rem, 1.35vw, 1.35rem);
   font-weight: 500;
   letter-spacing: -.02em;
+  transition: transform .6s var(--hero-ease);
 }
+.studio-link:hover .studio-name { transform: translateX(3px); }
 .studio-arrow {
-  margin-left: auto;
   opacity: 0;
   transform: translateY(-.35em);
   transition: opacity .35s, transform .6s var(--hero-ease);
 }
+/* Each service's own small live mark, at the end of its cell: still until it is the one drawn. */
+.studio-mark {
+  margin-left: auto;
+  flex: none;
+  width: 26px;
+  opacity: .35;
+  transform: scale(.85);
+  transition: opacity .5s ease, transform .7s var(--hero-ease);
+}
+.studio-mark .dock-mark-field { transform: scale(.18); }
+.studio-mark .dock-mark-field i { animation-play-state: paused; }
+.studio-link.is-on .studio-mark { opacity: 1; transform: none; }
+.studio-link.is-on .studio-mark .dock-mark-field i { animation-play-state: running; }
+#ai-studio:not([data-playing="true"]) .studio-mark .dock-mark-field i { animation-play-state: paused; }
+
 .studio-link.is-on { color: var(--ink); }
 .studio-link.is-on .studio-arrow { opacity: 1; transform: none; }
 .studio-link:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 
-/* the line above the active service fills while the sphere holds its figure */
+/* the line above the active service fills while the panel holds its figure */
 .studio-bar {
   position: absolute;
   inset: 0 0 auto;
@@ -139,16 +224,21 @@
 #ai-studio:not([data-playing="true"]) .studio-bar { animation-play-state: paused; }
 
 @media (max-width: 1023px) {
-  .studio-main { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+  #ai-studio { --panel: min(40vw, calc(100svh - var(--dock-height) - 290px)); }
+  #studio-title { font-size: clamp(3.2rem, 10.5vw, 7rem); }
+  .studio-mark { display: none; }
 }
 @media (max-width: 767px) {
-  #ai-studio { padding-top: 92px; }
-  .studio-main { grid-template-columns: 1fr; align-content: center; row-gap: 6px; }
-  .studio-orb { order: -1; width: min(78vw, 36svh); }
-  .studio-copy { text-align: center; }
-  #studio-title { margin-left: 0; font-size: clamp(2.7rem, 13.4vw, 4rem); }
-  .studio-partners { margin-inline: auto; }
-  #studio-services { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 22px; }
+  #ai-studio { padding-top: 84px; --panel: min(80vw, 32svh); }
+  .studio-caption__text span { display: none; }
+  .studio-main { grid-template-columns: 1fr; align-content: center; row-gap: 18px; }
+  .studio-panel { order: -1; justify-self: center; }
+  .studio-caption { height: 2.8rem; gap: .8rem; }
+  .studio-tick.is-bl, .studio-tick.is-br { bottom: 2.8rem; }
+  #studio-title { margin-left: -.05em; font-size: clamp(3rem, 17vw, 5.2rem); }
+  .studio-sub { margin-bottom: 14px; }
+  .studio-partners { margin-top: 16px; }
+  #studio-services { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 10px; }
   .studio-link:nth-child(n+3)::after {
     content: "";
     position: absolute;
@@ -159,5 +249,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .studio-partners, .studio-orb, #studio-services::before, .studio-link, .studio-bar { animation: none; }
+  .studio-partners, .studio-panel, .studio-tick, .studio-caption, .studio-caption__text,
+  #studio-services::before, .studio-link, .studio-bar { animation: none; }
 }

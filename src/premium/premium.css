@@ -1,0 +1,342 @@
+/*
+ * The premium layer: one typeface, one set of surfaces, quieter chrome. It only restyles what is
+ * already on the page (no copy lives here) and loads last, so it settles the earlier layers'
+ * disagreements about type, weight and surface instead of adding a third opinion.
+ */
+
+:root {
+  --pm-ease: cubic-bezier(0.19, 1, 0.22, 1);
+  --pm-ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --pm-hair: rgba(13, 13, 13, 0.11);
+  --pm-hair-strong: rgba(13, 13, 13, 0.22);
+  --pm-surface: #fff;
+  --pm-surface-2: #f6f6f4;
+  --pm-shadow: 0 1px 0 rgba(13, 13, 13, 0.035), 0 1px 2px rgba(13, 13, 13, 0.04), 0 18px 40px -22px rgba(13, 13, 13, 0.18);
+  --pm-shadow-lift: 0 1px 0 rgba(13, 13, 13, 0.04), 0 4px 10px rgba(13, 13, 13, 0.04), 0 36px 70px -30px rgba(13, 13, 13, 0.3);
+}
+[data-theme=dark] {
+  --pm-hair: rgba(255, 255, 255, 0.11);
+  --pm-hair-strong: rgba(255, 255, 255, 0.22);
+  --pm-surface: #0c0c0c;
+  --pm-surface-2: #111;
+  --pm-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 50px -28px rgba(0, 0, 0, 0.9);
+  --pm-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 40px 80px -30px rgba(0, 0, 0, 1);
+}
+
+/* ---------- Type ---------- */
+
+html {
+  font-synthesis: none; /* real weights only: Geist carries 100-900 */
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+}
+body { font-feature-settings: "kern", "liga", "calt"; }
+h1, h2, h3, h4 { font-kerning: normal; }
+
+/* Figures that change or line up read as columns. */
+.metric-box-card, .work-result, .tm-reel, [aria-label="Film playback"], .wm-time, .contact-email, .contact-layout address {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The section titles: one weight and one optical tracking for every size they come in. */
+#about-title, #services-title, #institutions-title, #why-heading, #why-experience-heading,
+#stack-title, #contact-heading, #warehouse-heading, .case-caption h2 {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+#sop-heading, #analytics-heading, #automation-heading, #ai-implementation-heading {
+  font-weight: 500;
+  letter-spacing: -0.055em;
+}
+#svc-sop header h3, #svc-data header h3, #svc-auto header h3, #svc-ai header h3 { font-weight: 450; letter-spacing: -0.03em; }
+#metrics-section { font-weight: 500; letter-spacing: -0.02em; }
+.tm-manifesto { font-weight: 400; letter-spacing: -0.035em; }
+
+/* Small labels set in the mono, spaced out. */
+.studio-sub, .studio-index,
+#svc-sop header > p:first-child, #svc-data header > p:first-child, #svc-auto header > p:first-child, #svc-ai header > p:first-child {
+  font-family: var(--font-mono);
+  font-weight: 450;
+}
+.studio-sub { letter-spacing: 0.16em; font-size: clamp(11px, 0.78vw, 13px); }
+
+::selection { background: var(--ink); color: var(--paper); }
+
+/* One focus ring for the whole page, drawn outside so it never covers the type. */
+a:focus-visible, button:focus-visible, [role="button"]:focus-visible, [tabindex]:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* ---------- Dock ---------- */
+
+.portfolio-dock { border-top-color: var(--pm-hair); }
+.portfolio-dock > a {
+  border-right-color: transparent;
+  font-size: clamp(10px, 0.62vw, 12.5px);
+  letter-spacing: 0.005em;
+}
+/* The label's colour eases only while the tile changes (PortfolioDock sets .pm-swap for that
+   moment): a standing transition here made every scroll restyle of the dock twice as costly. */
+.portfolio-dock.pm-swap > a { transition: color 0.55s var(--pm-ease) 0.2s; }
+/* Hairline dividers that stop short of the edges. */
+.portfolio-dock > a + a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 26%;
+  bottom: 26%;
+  width: 1px;
+  background: var(--pm-hair);
+}
+.portfolio-dock > a:hover { background-color: transparent !important; }
+
+/* The current section: an ink tile inset in its cell, gliding from cell to cell. */
+.portfolio-dock > .tm-dock-glow,
+[data-theme=dark] .portfolio-dock > .tm-dock-glow { background: transparent; overflow: visible; }
+.portfolio-dock > .tm-dock-glow::before,
+[data-theme=dark] .portfolio-dock > .tm-dock-glow::before {
+  inset: 9px 6px;
+  border-radius: 16px;
+  background: var(--ink);
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  animation: none;
+}
+.portfolio-dock.has-glow > a[aria-current] { color: var(--paper); }
+.portfolio-dock.has-glow > a[aria-current]::after,
+.portfolio-dock.has-glow > a[aria-current] + a::after { opacity: 0; }
+.portfolio-dock.has-glow > a { z-index: 1; }
+
+html[data-night] .portfolio-dock { background: #05070d; }
+html[data-night] .portfolio-dock > .tm-dock-glow::before { background: #f2f2ef; box-shadow: 0 0 30px -6px rgba(26, 155, 255, 0.45); }
+html[data-night] .portfolio-dock.has-glow > a[aria-current] { color: #05070d; }
+html[data-night] .portfolio-dock > a + a::after { background: rgba(242, 242, 239, 0.09); }
+
+/* Reading progress: a hairline along the dock's top edge. */
+.pm-progress {
+  position: fixed;
+  z-index: 41;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--dock-height) + env(safe-area-inset-bottom));
+  height: 1.5px;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+}
+html[data-night] .pm-progress { background: #1a9bff; }
+
+/* ---------- Metric cards ---------- */
+
+.metric-box-card,
+[data-theme=light] .metric-box-card {
+  background: var(--pm-surface) !important;
+  border-color: var(--pm-hair) !important;
+  border-radius: 28px !important;
+  box-shadow: var(--pm-shadow) !important;
+  transition: transform 0.7s var(--pm-ease), box-shadow 0.7s var(--pm-ease), border-color 0.5s ease !important;
+}
+.metric-box-card:hover {
+  transform: translateY(-6px) !important;
+  box-shadow: var(--pm-shadow-lift) !important;
+  border-color: var(--pm-hair-strong) !important;
+}
+[data-theme=light] .metric-box-card > div:first-child,
+.metric-box-card > div:first-child {
+  background: linear-gradient(180deg, var(--pm-surface-2), var(--pm-surface)) !important;
+  border-bottom-color: var(--pm-hair) !important;
+}
+.metric-box-card > div:last-child,
+[data-theme=light] .metric-box-card > div:last-child { background: transparent !important; border-top: 0 !important; }
+.metric-box-card > div:last-child > div:first-child > div:first-child {
+  font-weight: 500 !important;
+  letter-spacing: -0.05em !important;
+}
+.metric-box-card h3 { font-weight: 550 !important; letter-spacing: -0.01em !important; color: var(--ink) !important; }
+.metric-box-card > div:last-child > div:last-child {
+  border-color: var(--pm-hair-strong) !important;
+  box-shadow: none !important;
+  transition: transform 0.6s var(--pm-ease), background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease !important;
+}
+.metric-box-card:hover > div:last-child > div:last-child {
+  background: var(--ink) !important;
+  color: var(--paper) !important;
+  border-color: var(--ink) !important;
+}
+
+/* The metric's details: a calm sheet. */
+.fixed.inset-0.z-50 > div.relative {
+  background: var(--pm-surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--pm-hair) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 50px 120px -40px rgba(0, 0, 0, 0.55) !important;
+  animation: pm-sheet 0.7s var(--pm-ease) both;
+}
+.fixed.inset-0.z-50 > div.relative > div[class*="bg-[#1c1c1c]"] {
+  background: var(--pm-surface-2) !important;
+  border-color: var(--pm-hair) !important;
+}
+@keyframes pm-sheet { from { opacity: 0; transform: translateY(18px) scale(0.97); } }
+
+/* ---------- Pills and links ---------- */
+
+.contact-actions a,
+.case-caption a,
+.tm-reel a[href]:not(.tm-reel__film) {
+  transition: background-color 0.45s var(--pm-ease), color 0.45s var(--pm-ease), border-color 0.45s var(--pm-ease);
+}
+.contact-actions a { border-color: var(--pm-hair-strong); }
+.contact-actions a:hover {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  text-decoration: none !important;
+}
+.contact-pages a {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  transition: background-size 0.55s var(--pm-ease);
+}
+.contact-pages a:hover { text-decoration: none !important; background-size: 100% 1px; }
+
+/* Film chapter chips: one rounded shape, ink when on. */
+[aria-label="Film chapters"] button { transition: background-color 0.4s var(--pm-ease), color 0.4s var(--pm-ease); }
+
+/* ---------- Cursor ---------- */
+
+/* cursor inherits, so the page's root hides it; only what sets its own cursor needs naming
+   (a universal selector here would be matched on every restyle of the whole page). */
+@media (hover: hover) and (pointer: fine) {
+  html.pm-has-cursor,
+  html.pm-has-cursor a, html.pm-has-cursor button, html.pm-has-cursor [role="button"],
+  html.pm-has-cursor .cursor-pointer, html.pm-has-cursor label, html.pm-has-cursor summary,
+  html.pm-has-cursor select, html.pm-has-cursor video, html.pm-has-cursor canvas,
+  html.pm-has-cursor [style*="cursor"], html.pm-has-cursor .tm-reel__film { cursor: none !important; }
+}
+.pm-cursor {
+  position: fixed;
+  z-index: 2147483000;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  color: #fff;
+}
+.pm-cursor__dot,
+.pm-cursor__ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  will-change: transform;
+}
+.pm-cursor__dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #fff; transition: opacity 0.3s ease; }
+.pm-cursor__ring {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+}
+.pm-cursor__ring > i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  transition: transform 0.55s var(--pm-ease), background-color 0.4s ease, border-color 0.4s ease, opacity 0.4s ease;
+}
+.pm-cursor__ring > svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 18px;
+  height: 18px;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.3s ease, transform 0.55s var(--pm-ease);
+  fill: #000;
+}
+.pm-cursor[data-state="link"] .pm-cursor__ring > i { transform: scale(1.65); background: #fff; border-color: #fff; }
+.pm-cursor[data-state="link"] .pm-cursor__dot { opacity: 0; }
+.pm-cursor[data-state="media"] .pm-cursor__ring > i { transform: scale(2.6); background: #fff; border-color: #fff; }
+.pm-cursor[data-state="media"] .pm-cursor__ring > svg { opacity: 1; transform: scale(1.25); }
+.pm-cursor[data-state="media"] .pm-cursor__dot { opacity: 0; }
+.pm-cursor[data-state="block"] .pm-cursor__ring > i { transform: scale(1.9); border-color: rgba(255, 255, 255, 0.9); }
+.pm-cursor[data-state="block"] .pm-cursor__dot { opacity: 1; }
+.pm-cursor[data-state="tuck"] .pm-cursor__ring > i { transform: scale(0.2); opacity: 0; }
+.pm-cursor[data-state="tuck"] .pm-cursor__dot { opacity: 0; }
+.pm-cursor[data-down] .pm-cursor__ring > i { transform: scale(0.8); }
+.pm-cursor[data-hidden] { opacity: 0; }
+.pm-cursor { transition: opacity 0.3s ease; }
+
+/* ---------- Intro ---------- */
+
+.pm-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483001;
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+.pm-intro__curtain {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: clamp(20px, 2.8vw, 64px);
+  background: var(--paper);
+  will-change: transform;
+}
+.pm-intro__top {
+  font: 450 clamp(11px, 0.78vw, 13px) / 1 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* Placed over the hero's title from Premium.tsx; hidden until then. */
+.pm-intro__name {
+  position: absolute;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  font-family: var(--font-heading);
+  opacity: 0;
+}
+.pm-intro__name > span { display: inline-block; transform: translateY(110%); animation: pm-up 1.2s var(--pm-ease) 0.15s forwards; }
+.pm-intro__bottom { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2rem; }
+.pm-intro__bar { height: 1px; background: var(--pm-hair); overflow: hidden; align-self: end; margin-bottom: 0.9em; }
+.pm-intro__bar > i { display: block; height: 100%; background: var(--ink); transform-origin: 0 50%; transform: scaleX(0); }
+.pm-intro__count {
+  font: 500 clamp(3rem, 9vw, 9rem) / 0.82 var(--font-heading);
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.pm-intro.is-leaving { pointer-events: none; }
+.pm-intro.is-leaving .pm-intro__curtain { transform: translateY(-100%); transition: transform 1s var(--tm-curtain, cubic-bezier(0.7, 0, 0.16, 1)); }
+.pm-intro.is-leaving .pm-intro__curtain > * { opacity: 0; transition: opacity 0.45s ease; }
+/* The name melts into the hero's own letters as they arrive under it. */
+.pm-intro.is-leaving .pm-intro__name { opacity: 0 !important; filter: blur(6px); transition: opacity 0.7s ease 0.2s, filter 0.7s ease 0.2s; }
+@keyframes pm-up { to { transform: none; } }
+
+/* Hold the hero's own arrivals until the curtain lifts. */
+html.pm-intro-on .tm-hero-sub, html.pm-intro-on .studio-partners, html.pm-intro-on .studio-link,
+html.pm-intro-on .studio-link > span, html.pm-intro-on .studio-panel, html.pm-intro-on #studio-services::before,
+html.pm-intro-on .studio-bar, html.pm-intro-on .studio-tick, html.pm-intro-on .studio-caption { animation-play-state: paused !important; }
+
+/* ---------- Horizon: no empty page after the night ---------- */
+
+/* The rest of the page now rises over the night as one sheet with rounded shoulders, while the
+   night fades behind it, instead of leaving a screen of empty paper after the manifesto. */
+.tm-horizon { margin-bottom: calc(var(--R) * -0.34 - 80vh); }
+#portfolio-section {
+  border-radius: clamp(22px, 2.6vw, 44px) clamp(22px, 2.6vw, 44px) 0 0;
+  box-shadow: 0 -30px 60px -30px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-intro { display: none; }
+  .metric-box-card:hover { transform: none !important; }
+}

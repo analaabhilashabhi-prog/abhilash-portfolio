@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo, useMemo } from 'react';
 import { CaseReel } from '../../telemyr/CaseReel';
 import logo1Url from '../../assets/logos/solid/tool-1.svg';
 import logo2Url from '../../assets/logos/solid/tool-2.svg';
@@ -57,11 +57,18 @@ const caseStudies = [
   },
 ] as const;
 
-export const ToolsGridSection: React.FC<ToolsGridSectionProps> = ({
+// Memoised, with its heavy parts made once: when the "Selected case studies" line replays,
+// only that line renders again, not the tool flow and every reel with it.
+export const ToolsGridSection = memo(function ToolsGridSection({
   tools = defaultTools,
   isProjectsIntroActive = false,
   introKey = 0,
-}) => {
+}: ToolsGridSectionProps) {
+  const flow = useMemo(() => <ToolFlow tools={tools} />, [tools]);
+  const reels = useMemo(
+    () => caseStudies.map((study, index) => <CaseReel key={study.id} study={study} index={index} total={caseStudies.length} />),
+    [],
+  );
   return (
     <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 md:px-10 lg:px-12 pt-0 pb-16 flex flex-col">
       <section id="third-section-content" aria-labelledby="stack-title" className="py-16 md:py-24">
@@ -71,7 +78,7 @@ export const ToolsGridSection: React.FC<ToolsGridSectionProps> = ({
             I use these tools to connect data, build reports and automate the work between them.
           </p>
         </header>
-        <ToolFlow tools={tools} />
+        {flow}
       </section>
 
       <section className="case-cinema" aria-label="Selected case studies">
@@ -93,8 +100,8 @@ export const ToolsGridSection: React.FC<ToolsGridSectionProps> = ({
           ))}
         </nav>
         {/* Each case study plays as a showreel, one after the other. */}
-        {caseStudies.map((study, index) => <CaseReel key={study.id} study={study} index={index} total={caseStudies.length} />)}
+        {reels}
       </section>
     </div>
   );
-};
+});

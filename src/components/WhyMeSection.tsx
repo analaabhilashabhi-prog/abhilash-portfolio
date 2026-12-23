@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import './WhyMeSection.css';
 import { ReasonsProcess } from '../telemyr/ReasonsProcess';
 
@@ -9,6 +9,51 @@ const reasons = [
   ['I will be the first to tell you if I am not a good fit', 'Every project starts with a conversation, not a proposal. If I cannot help, I say so straight away.'],
   ['I bring fun, curiosity, and new ways of work to your team', 'I work inside your team, on real work. I try new tools together with your team, and your people learn as we go.'],
 ] as const;
+
+/*
+ * A role's result: the figure counts up to its value as the row arrives, and a hairline meter
+ * fills to the same share. Readers and assistive tech get the final figure as plain text.
+ */
+function WorkResult({ value, label, motion }: { value: number; label: string; motion: 'handoff' | 'ranking' }) {
+  const root = useRef<HTMLDivElement>(null);
+  const shown = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = root.current;
+    const out = shown.current;
+    if (!el || !out) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.dataset.counted = 'true'; return; }
+    out.textContent = '0';
+    let frame = 0;
+    const run = () => {
+      el.dataset.counted = 'true';
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / 1600);
+        out.textContent = String(Math.round(value * (1 - Math.pow(1 - t, 4))));
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { observer.disconnect(); run(); }
+    }, { threshold: 0.6 });
+    observer.observe(el);
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+  }, [value]);
+  const dots = motion === 'handoff' ? 3 : 4;
+  return (
+    <div ref={root} className="work-result" style={{ '--v': value / 100 } as CSSProperties}>
+      <p className="work-figure">
+        <strong><span className="sr-only">{value}%</span><span aria-hidden="true"><span ref={shown}>{value}</span>%</span></strong>
+      </p>
+      <span className="work-meter" aria-hidden="true"><i /></span>
+      <p className="work-note">
+        <span className={`work-motion work-${motion}`} aria-hidden="true">{Array.from({ length: dots }, (_, i) => <i key={i} />)}</span>
+        <span>{label}</span>
+      </p>
+    </div>
+  );
+}
 
 export function WhyMeSection() {
   const history = useRef<HTMLElement>(null);
@@ -25,30 +70,25 @@ export function WhyMeSection() {
     <ReasonsProcess reasons={reasons} />
     <section id="why-experience" ref={history} aria-labelledby="why-experience-heading" className="work-history">
       <h3 id="why-experience-heading">Where I&rsquo;ve worked</h3>
-      {/* One row per role: when, where and as what, what I did, and what it changed. */}
+      {/* One chapter per role: a quiet line of when and as what, the company set large with its
+          result answering it across the row, the story beneath, and a meter for the result. */}
       <article className="work-story" aria-labelledby="torii-work">
-        <p className="work-dates"><time dateTime="2026-06">Jun 2026</time> &ndash; Present</p>
-        <div className="work-name">
-          <h4 id="torii-work">Torii Minds</h4>
+        <header className="work-meta">
+          <p className="work-dates"><time dateTime="2026-06">Jun 2026</time> &ndash; Present</p>
           <p className="work-role">Data Analyst &amp; Power Platform Developer</p>
-        </div>
+        </header>
+        <h4 id="torii-work">Torii Minds</h4>
+        <WorkResult value={75} label="less manual effort" motion="handoff" />
         <p className="work-copy">I build automations for Torii Minds. I launched 15+ Power Platform automations with AI. My other workflows handle bulk email delivery, answer questions about documents and schedule meetings.</p>
-        <div className="work-result">
-          <span className="work-motion work-handoff" aria-hidden="true"><i/><i/><i/></span>
-          <p><strong>75%</strong><span>less manual effort</span></p>
-        </div>
       </article>
       <article className="work-story" aria-labelledby="hub-work">
-        <p className="work-dates"><time dateTime="2024-07">Jul 2024</time> &ndash; <time dateTime="2026-05">May 2026</time></p>
-        <div className="work-name">
-          <h4 id="hub-work">Technical Hub</h4>
+        <header className="work-meta">
+          <p className="work-dates"><time dateTime="2024-07">Jul 2024</time> &ndash; <time dateTime="2026-05">May 2026</time></p>
           <p className="work-role">Data Analyst</p>
-        </div>
+        </header>
+        <h4 id="hub-work">Technical Hub</h4>
+        <WorkResult value={60} label="less time evaluating students" motion="ranking" />
         <p className="work-copy">I delivered 30+ Power BI dashboards. For faculty, I brought 5,000+ coding activity records into one view so they could evaluate students and spot top performers faster.</p>
-        <div className="work-result">
-          <span className="work-motion work-ranking" aria-hidden="true"><i/><i/><i/><i/></span>
-          <p><strong>60%</strong><span>less time evaluating students</span></p>
-        </div>
       </article>
     </section>
   </section>;

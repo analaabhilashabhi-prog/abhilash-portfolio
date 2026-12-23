@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { setLetters, splitChars } from './letters';
+import { introPending } from '../premium/intro';
 
 /*
  * Puts the motion on the page's existing content, once it has mounted: headings arrive letter
@@ -103,7 +104,10 @@ export function useTelemyrMotion() {
       if (title) {
         splitChars(title, { step: 30, spread: 390 });
         document.documentElement.classList.add('tm-ready');
-        requestAnimationFrame(() => setLetters(title, 'in', 1));
+        const arrive = () => requestAnimationFrame(() => setLetters(title, 'in', 1));
+        // On a first visit the name waits for the intro curtain to lift.
+        if (introPending()) window.addEventListener('pm:intro-done', arrive, { once: true });
+        else arrive();
       } else {
         document.documentElement.classList.add('tm-ready');
       }

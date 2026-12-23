@@ -3,8 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --font-heading: 'HelveticaNowDisplay-Medium', 'Helvetica Neue', Arial, sans-serif;
-  --font-body: 'HelveticaNowDisplayW01-Rg', 'Helvetica Neue', Arial, sans-serif;
+  --font-heading: 'Geist Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Geist Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --color-bc: #a6a3a4;
   --color-second: #5a5a55;
   --color-white: #ffffff;

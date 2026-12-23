@@ -9,6 +9,8 @@ export default {
       fontFamily: {
         heading: ['var(--font-heading)'],
         body: ['var(--font-body)'],
+        sans: ['var(--font-body)'],
+        mono: ['var(--font-mono)'],
       },
       keyframes: {
         blink: {

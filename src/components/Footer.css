@@ -2,7 +2,7 @@
   background:#000;
   color:#fff;
   padding:clamp(4rem,9vw,10rem) clamp(1rem,2.5vw,3rem) 1.25rem;
-  font-family:"Helvetica Neue",Arial,sans-serif;
+  font-family:var(--font-heading);
 }
 .contact-layout { display:flex; align-items:flex-end; justify-content:space-between; gap:3rem; padding-inline:clamp(0rem,2vw,2rem); }
 .contact-layout h2 { font-size:clamp(3.6rem,7.6vw,9rem); line-height:.91; font-weight:500; letter-spacing:-.07em; }

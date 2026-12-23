@@ -110,11 +110,14 @@ export function PortfolioDock() {
       mark.style.transform = `translate3d(${tile.offsetLeft}px, 0, 0)`;
     };
     place();
+    // the labels ease their colour only while the tile glides (premium.css .pm-swap)
+    dock.classList.add('pm-swap');
+    const swapped = window.setTimeout(() => dock.classList.remove('pm-swap'), 1100);
     // glide only after the first placing, so it does not slide in from the left on load
     const ready = requestAnimationFrame(() => requestAnimationFrame(() => mark.classList.add('is-ready')));
     const ro = new ResizeObserver(place);
     ro.observe(dock);
-    return () => { cancelAnimationFrame(ready); ro.disconnect(); };
+    return () => { cancelAnimationFrame(ready); window.clearTimeout(swapped); ro.disconnect(); };
   }, [active]);
 
   useEffect(() => {

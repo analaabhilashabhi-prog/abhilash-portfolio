@@ -10,6 +10,7 @@ import { Horizon } from './telemyr/Horizon';
 import { useTelemyrMotion } from './telemyr/useTelemyrMotion';
 import { useSmoothScroll } from './telemyr/smooth';
 import { PageTransition } from './telemyr/PageTransition';
+import { PremiumLayer } from './premium/Premium';
 
 export const App: React.FC = () => {
   useSmoothScroll();
@@ -36,6 +37,8 @@ export const App: React.FC = () => {
       <PortfolioDock />
       {/* Following a link far down the page passes behind a curtain of night. */}
       <PageTransition />
+      {/* Reading progress, cursor and the first-visit curtain (premium/Premium.tsx). */}
+      <PremiumLayer />
     </main>
   );
 };

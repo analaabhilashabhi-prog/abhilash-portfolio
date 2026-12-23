@@ -5,7 +5,7 @@ import { AnalyticsSection } from './AnalyticsSection';
 import { SopSection } from './SopSection';
 import { ServicesSection } from './ServicesSection';
 import { BackgroundInstitutions } from './BackgroundInstitutions';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MetricBarChartCard } from './ui/BarChart';
@@ -64,6 +64,13 @@ const useCountUp = (target: number, duration: number = 1000, trigger: boolean = 
   return count;
 };
 
+// The counting number on its own, so each frame of the count re-renders only the number,
+// never the card and its chart around it.
+const CountUp: React.FC<{ target: number; run: boolean }> = ({ target, run }) => {
+  const count = useCountUp(target, 1000, run);
+  return <>{run ? count : 0}</>;
+};
+
 // Sub-component for each of the 4 Big Boxes with phased reveals:
 // 1. Empty card shell loads first
 // 2. Graphs animate in on next scroll
@@ -75,8 +82,6 @@ const BigMetricBox: React.FC<{
   showNumbers: boolean;
   onSelect: (card: MetricCard) => void;
 }> = ({ card, index, showGraphs, showNumbers, onSelect }) => {
-  const animatedNumber = useCountUp(card.targetNumber, 1000, showNumbers);
-
   return (
     <div
       id={card.id}
@@ -128,7 +133,6 @@ const BigMetricBox: React.FC<{
               }`}
             >
               <div className="flex flex-col items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-white/20 animate-pulse" />
                 <span className="text-[9.5px] font-mono text-white/25 uppercase tracking-widest">
                   Telemetry
                 </span>
@@ -187,7 +191,7 @@ const BigMetricBox: React.FC<{
             }`}
             style={{ fontFamily: 'var(--font-heading)' }}
           >
-            {showNumbers ? animatedNumber : 0}
+            <CountUp target={card.targetNumber} run={showNumbers} />
             {card.suffix}
           </div>
 
@@ -288,6 +292,20 @@ export const PortfolioSection: React.FC = () => {
     return () => ctx.revert();
   }, []);
 
+  // The sections below take no props: made once, so the scroll-driven state above (the
+  // projects intro, the charts in view) never re-renders all of them mid-scroll.
+  const staticSections = useMemo(() => (
+    <>
+      <BackgroundInstitutions />
+      <ServicesSection />
+      <SopSection />
+      <AnalyticsSection />
+      <AutomationSection />
+      <AIImplementationSection />
+      <WhyMeSection />
+    </>
+  ), []);
+
   const cards: MetricCard[] = [
     {
       id: 'years-experience',
@@ -383,13 +401,7 @@ export const PortfolioSection: React.FC = () => {
           {/* The introduction now opens the page, read word by word in the horizon (telemyr/Horizon.tsx). */}
         </section>
 
-      <BackgroundInstitutions />
-      <ServicesSection />
-      <SopSection />
-      <AnalyticsSection />
-      <AutomationSection />
-      <AIImplementationSection />
-      <WhyMeSection />
+      {staticSections}
       <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 md:px-12 lg:px-16 xl:px-20 flex flex-col justify-start">
         <div aria-hidden="true" className="h-12 md:h-20" />
 
