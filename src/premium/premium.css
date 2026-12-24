@@ -369,19 +369,45 @@ html.pm-intro-on .studio-bar, html.pm-intro-on .studio-tick, html.pm-intro-on .s
 /* rising from inside the bottom of its parent, into it */
 .pm-dawn--bottom { bottom: -1px; }
 
-/* The night interlude (Nightfall): room above for the night's crown to rise into, then a
-   short stretch of night that the next section rises out of. */
-.pm-nightfall { padding-top: clamp(140px, 34vh, 380px); }
-.pm-nightfall__night {
+
+/* Passages (Passage.tsx): a stage laid over the seam between two sections. The block covers
+   the screen before the seam and the screen after it (its margins give that back) plus its
+   own room (--hold), and the stage sticks to the screen the whole way. Under the dock. */
+.pm-passage {
   position: relative;
-  height: 74vh;
-  background: var(--tm-night);
+  z-index: 35;
+  height: calc(200vh + var(--hold, 0vh));
+  margin: -100vh 0;
+  pointer-events: none;
 }
+.pm-passage__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+.pm-passage__canvas { display: block; width: 100%; height: 100%; }
+/* The title card in the dark: the next section's name, as large and quiet as a film's. */
+.pm-passage__title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  margin: -0.55em 0 0;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: clamp(3rem, 8.4vw, 9.5rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+  color: #f2f2ef;
+  visibility: hidden;
+  will-change: transform, opacity, filter;
+}
+.pm-passage--panels .pm-passage__title { color: var(--paper); }
 @media (max-width: 767px) {
   .pm-dawn { --rise: clamp(70px, 16vh, 140px); --glow: 200px; }
   .pm-dawn__arc { left: -40vw; right: -40vw; }
-  .pm-nightfall { padding-top: clamp(70px, 16vh, 140px); }
-  .pm-nightfall__night { height: 52vh; }
 }
 
 @media (prefers-reduced-motion: reduce) {

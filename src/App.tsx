@@ -11,7 +11,7 @@ import { useTelemyrMotion } from './telemyr/useTelemyrMotion';
 import { useSmoothScroll } from './telemyr/smooth';
 import { PageTransition } from './telemyr/PageTransition';
 import { PremiumLayer } from './premium/Premium';
-import { Nightfall } from './premium/Dawn';
+import { PanelsPassage } from './premium/Passage';
 
 export const App: React.FC = () => {
   useSmoothScroll();
@@ -32,8 +32,8 @@ export const App: React.FC = () => {
       <Horizon />
       <PortfolioSection />
 
-      {/* Night falls and lifts again before "Let's talk" (premium/Dawn.tsx). */}
-      <Nightfall />
+      {/* Panels of ink rise and carry on up onto "Let's talk" (premium/Passage.tsx). */}
+      <PanelsPassage />
       {/* Footer: End-to-end screen emerald pixel horizon aura */}
       <Footer />
       <div className="portfolio-dock-spacer" aria-hidden="true" />

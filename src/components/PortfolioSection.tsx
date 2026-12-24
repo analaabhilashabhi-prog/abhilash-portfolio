@@ -13,7 +13,8 @@ import { MetricChoroplethCard } from './ui/ChoroplethChart';
 import { MetricSunburstCard } from './ui/SunburstChart';
 import { MetricGaugeCard } from './ui/GaugeChart';
 import { ToolsGridSection } from './ui/ToolsGridSection';
-import { Dawn, Nightfall } from '../premium/Dawn';
+import { Dawn } from '../premium/Dawn';
+import { LensPassage } from '../premium/Passage';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -303,7 +304,8 @@ export const PortfolioSection: React.FC = () => {
       <AnalyticsSection />
       <AutomationSection />
       <AIImplementationSection />
-      <Nightfall />
+      {/* A lens closes over the page and opens onto Why me (premium/Passage.tsx). */}
+      <LensPassage />
       <WhyMeSection />
     </>
   ), []);
