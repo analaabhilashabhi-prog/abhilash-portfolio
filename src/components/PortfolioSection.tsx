@@ -13,6 +13,7 @@ import { MetricChoroplethCard } from './ui/ChoroplethChart';
 import { MetricSunburstCard } from './ui/SunburstChart';
 import { MetricGaugeCard } from './ui/GaugeChart';
 import { ToolsGridSection } from './ui/ToolsGridSection';
+import { Dawn, Nightfall } from '../premium/Dawn';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -302,6 +303,7 @@ export const PortfolioSection: React.FC = () => {
       <AnalyticsSection />
       <AutomationSection />
       <AIImplementationSection />
+      <Nightfall />
       <WhyMeSection />
     </>
   ), []);
@@ -384,6 +386,7 @@ export const PortfolioSection: React.FC = () => {
       id="portfolio-section"
       className="relative z-10 w-full bg-[#000000] text-white pb-20 sm:pb-28 select-none"
     >
+      <Dawn />
         <section id="about" aria-labelledby="about-title" className="mx-auto w-full max-w-[1720px] px-6 py-14 sm:px-10 sm:py-20 md:px-12 lg:px-16 lg:py-24 xl:px-20">
           <header id="metrics-pin-container">
             <h2 id="about-title" className="text-[clamp(2.25rem,4vw,3.5rem)] font-bold leading-tight tracking-[-0.045em]">About Me</h2>

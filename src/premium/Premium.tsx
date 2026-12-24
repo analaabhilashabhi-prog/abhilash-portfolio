@@ -73,21 +73,40 @@ function Cursor() {
       el.style.transition = '';
     };
 
-    const move = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      target.x = e.clientX;
-      target.y = e.clientY;
-      const el = e.target instanceof Element ? e.target : null;
+    // What the cursor is over decides its look.
+    const look = (el: Element | null) => {
       const pill = motionless ? null : (el?.closest<HTMLElement>(MAGNETS) ?? null);
       const link = el?.closest<HTMLElement>(LINKS);
       // A filled disc over a whole card would hide it: large targets get an open ring instead;
       // a magnetic pill is its own answer, so the cursor tucks away into it.
       const big = link ? link.offsetWidth * link.offsetHeight > 160 * 160 : false;
       const state = pill ? 'tuck' : el?.closest(MEDIA) ? 'media' : link ? (big ? 'block' : 'link') : '';
-      if (root.current) {
-        if (root.current.dataset.state !== state) root.current.dataset.state = state;
-        root.current.removeAttribute('data-hidden');
-      }
+      if (root.current && root.current.dataset.state !== state) root.current.dataset.state = state;
+      return pill;
+    };
+    // The page can move under a still mouse (the wheel, gliding on for a moment after it): look
+    // again every few frames while it moves and once it settles, so the cursor never keeps the
+    // look of something that has scrolled away.
+    let settle = 0;
+    let lookFrame = 0;
+    let lookedAt = 0;
+    const lookAgain = () => {
+      lookFrame = 0;
+      lookedAt = performance.now();
+      if (target.x >= 0) look(document.elementFromPoint(target.x, target.y));
+    };
+    const scrolled = () => {
+      if (!lookFrame && performance.now() - lookedAt > 180) lookFrame = requestAnimationFrame(lookAgain);
+      window.clearTimeout(settle);
+      settle = window.setTimeout(lookAgain, 160);
+    };
+
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      target.x = e.clientX;
+      target.y = e.clientY;
+      const pill = look(e.target instanceof Element ? e.target : null);
+      root.current?.removeAttribute('data-hidden');
       // A pill leans toward the pointer while it is over it.
       if (pill !== magnet) { release(magnet); magnet = pill; }
       if (pill) {
@@ -104,6 +123,7 @@ function Cursor() {
     const up = () => root.current?.removeAttribute('data-down');
 
     window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('scroll', scrolled, { passive: true });
     document.documentElement.addEventListener('pointerleave', leave);
     window.addEventListener('pointerdown', down, { passive: true });
     window.addEventListener('pointerup', up, { passive: true });
@@ -113,6 +133,9 @@ function Cursor() {
       release(magnet);
       document.documentElement.classList.remove('pm-has-cursor');
       window.removeEventListener('pointermove', move);
+      window.removeEventListener('scroll', scrolled);
+      window.clearTimeout(settle);
+      cancelAnimationFrame(lookFrame);
       document.documentElement.removeEventListener('pointerleave', leave);
       window.removeEventListener('pointerdown', down);
       window.removeEventListener('pointerup', up);

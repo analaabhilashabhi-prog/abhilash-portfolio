@@ -328,12 +328,60 @@ html.pm-intro-on .studio-bar, html.pm-intro-on .studio-tick, html.pm-intro-on .s
 
 /* ---------- Horizon: no empty page after the night ---------- */
 
-/* The rest of the page now rises over the night as one sheet with rounded shoulders, while the
-   night fades behind it, instead of leaving a screen of empty paper after the manifesto. */
+/* The rest of the page rises over the night (it stays deep behind, no fade), its top a curved
+   horizon of light that flattens as it climbs: daybreak (Dawn.tsx). */
 .tm-horizon { margin-bottom: calc(var(--R) * -0.34 - 80vh); }
-#portfolio-section {
-  border-radius: clamp(22px, 2.6vw, 44px) clamp(22px, 2.6vw, 44px) 0 0;
-  box-shadow: 0 -30px 60px -30px rgba(0, 0, 0, 0.35);
+.pm-dawn {
+  --rise: clamp(140px, 34vh, 380px); /* the crown's height above the sheet at its fullest */
+  --glow: 300px;                     /* room above the crown for the glow to fade out in */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 1px); /* a pixel into the sheet, so no seam shows */
+  height: calc(var(--rise) + var(--glow));
+  overflow: hidden;
+  pointer-events: none;
+  /* the glow thins to nothing before the box's top edge, so no edge ever shows */
+  -webkit-mask-image: linear-gradient(transparent, #000 calc(var(--glow) * 0.55));
+  mask-image: linear-gradient(transparent, #000 calc(var(--glow) * 0.55));
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+/* An ellipse much wider than the screen, so the screen shows only its crown: a planet's rim,
+   its edges already lifted at the sides. Its lower half is cut off by the box. */
+.pm-dawn__arc {
+  position: absolute;
+  left: -22vw;
+  right: -22vw;
+  top: var(--glow);
+  height: calc(var(--rise) * 2);
+  border-radius: 50%;
+  background: #000;
+  box-shadow:
+    0 -1px 0 0 rgba(150, 220, 255, 0.95),
+    0 -10px 34px -4px rgba(26, 155, 255, 0.75),
+    0 -46px 110px -6px rgba(13, 92, 245, 0.45),
+    0 -90px 160px 0 rgba(80, 210, 255, 0.16);
+}
+[data-theme=light] .pm-dawn__arc { background: #fff; }
+.pm-dawn--night .pm-dawn__arc,
+[data-theme=light] .pm-dawn--night .pm-dawn__arc { background: var(--tm-night); }
+/* rising from inside the bottom of its parent, into it */
+.pm-dawn--bottom { bottom: -1px; }
+
+/* The night interlude (Nightfall): room above for the night's crown to rise into, then a
+   short stretch of night that the next section rises out of. */
+.pm-nightfall { padding-top: clamp(140px, 34vh, 380px); }
+.pm-nightfall__night {
+  position: relative;
+  height: 74vh;
+  background: var(--tm-night);
+}
+@media (max-width: 767px) {
+  .pm-dawn { --rise: clamp(70px, 16vh, 140px); --glow: 200px; }
+  .pm-dawn__arc { left: -40vw; right: -40vw; }
+  .pm-nightfall { padding-top: clamp(70px, 16vh, 140px); }
+  .pm-nightfall__night { height: 52vh; }
 }
 
 @media (prefers-reduced-motion: reduce) {

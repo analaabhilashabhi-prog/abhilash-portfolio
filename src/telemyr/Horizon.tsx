@@ -84,14 +84,15 @@ export function Horizon() {
       if (!d) return;
       const box = d.getBoundingClientRect();
       // The night is not there at the top of the page: it fades in while its rim rises to the
-      // top of the screen, stays while the introduction is read, and fades out as the stage
-      // lets go, before its bottom rim would come into view.
+      // top of the screen, and stays while the introduction is read
+      // and until the page has risen over it.
       const docTop = box.top + window.scrollY;
       const start = Math.max(0, docTop - vh);
       const end = docTop - vh * 0.05;
       const fadeIn = end > start ? smooth((window.scrollY - start) / (end - start)) : 1;
-      const fadeOut = smooth((vh - r.bottom) / (vh * 0.4));
-      target = fadeIn * (1 - fadeOut);
+      // Leaving, the night does not fade: it stays deep while the page rises over it as
+      // daybreak (premium/Dawn.tsx), so it never washes through a pale blue.
+      target = fadeIn;
       if (!fadeFrame) fadeFrame = requestAnimationFrame(fade);
       // The dock turns to night while the night is behind it.
       // Night once the disc covers the dock out to 15% from either side: its rim there sits
