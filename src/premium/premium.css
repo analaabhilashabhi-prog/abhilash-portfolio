@@ -324,7 +324,7 @@ html[data-night] .pm-progress { background: #1a9bff; }
 /* Hold the hero's own arrivals until the curtain lifts. */
 html.pm-intro-on .tm-hero-sub, html.pm-intro-on .studio-partners, html.pm-intro-on .studio-link,
 html.pm-intro-on .studio-link > span, html.pm-intro-on .studio-panel, html.pm-intro-on #studio-services::before,
-html.pm-intro-on .studio-bar, html.pm-intro-on .studio-tick, html.pm-intro-on .studio-caption { animation-play-state: paused !important; }
+html.pm-intro-on .studio-bar, html.pm-intro-on .studio-caption { animation-play-state: paused !important; }
 
 /* ---------- Horizon: no empty page after the night ---------- */
 

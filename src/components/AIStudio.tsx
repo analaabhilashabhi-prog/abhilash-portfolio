@@ -3,17 +3,17 @@ import './AIStudio.css';
 
 import { marks, choreography, sequences } from './studioMotion';
 import { WorkSystem } from '../telemyr/WorkSystem';
-import { SERVICE_OUTCOMES } from './serviceCopy';
+import { Sculpture } from '../premium/Sculpture';
 
 // Where each service lives further down the page (the same targets as the dock).
 const TARGETS = ['#svc-sop', '#svc-data', '#svc-auto', '#svc-ai'];
 // How long the diagram holds each service's figure while it cycles on its own.
-const CYCLE_MS = 5600;
+const CYCLE_MS = 7000;
 
 /*
- * The hero: the name set large on the left; on the right an instrument panel where one set of
- * dots draws the work itself, service by service (telemyr/WorkSystem.tsx), captioned with the
- * service it is drawing; the four services along the foot, each with its own small live mark
+ * The hero: the name set large on the left; on the right, on the open page, a living black
+ * orb takes the form of the work, service by service (premium/Sculpture.tsx), with its
+ * name underneath; the four services along the foot, each with its own small live mark
  * and a line that fills while its figure holds. Hovering or focusing a service holds its figure;
  * clicking the panel moves on to the next one.
  */
@@ -25,6 +25,8 @@ export function AIStudio() {
   // 0 is the sphere; 1-4 are the services' figures.
   const [shape, setShape] = useState(0);
   const [held, setHeld] = useState<number | null>(null);
+  // false once the orb cannot be drawn (no WebGL): the dots take its place
+  const [sculpted, setSculpted] = useState(true);
   const resume = useRef<number | undefined>(undefined);
 
   useEffect(() => {
@@ -72,7 +74,8 @@ export function AIStudio() {
   // The diagram walks through the four services and back to the sphere, unless one is held.
   useEffect(() => {
     if (!playing || held !== null || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const wait = shape === 0 ? 3800 : CYCLE_MS;
+    // the mark holds a little longer than a service, so the orb has its moment
+    const wait = shape === 0 ? 6500 : CYCLE_MS;
     const id = window.setTimeout(() => setShape((s) => (s + 1) % 5), wait);
     return () => window.clearTimeout(id);
   }, [playing, held, shape]);
@@ -110,23 +113,11 @@ export function AIStudio() {
           </div>
 
           <figure ref={panel} className="studio-panel" data-shape={shape}>
-            <span className="studio-tick is-tl" aria-hidden="true" /><span className="studio-tick is-tr" aria-hidden="true" />
-            <span className="studio-tick is-bl" aria-hidden="true" /><span className="studio-tick is-br" aria-hidden="true" />
-            <WorkSystem shape={shape} className="studio-orb" onAdvance={advance} />
+            {sculpted
+              ? <Sculpture shape={shape} className="studio-orb" onReady={setSculpted} onAdvance={advance} />
+              : <WorkSystem shape={shape} className="studio-orb" onAdvance={advance} />}
             <figcaption className="studio-caption">
-              <span className="studio-caption__index" aria-hidden="true">
-                {active >= 0 ? String(active + 1).padStart(2, '0') : '00'}<i>/</i>04
-              </span>
-              <span className="studio-caption__line">
-                {service && (
-                  <span key={service} className="studio-caption__text">
-                    <b>{service}</b> <span>{SERVICE_OUTCOMES[service as keyof typeof SERVICE_OUTCOMES]}</span>
-                  </span>
-                )}
-              </span>
-              <span className="studio-steps" aria-hidden="true">
-                {marks.map((m, i) => <i key={m.name} className={i === active ? 'is-on' : i < active ? 'is-past' : undefined} />)}
-              </span>
+              {service && <span key={service} className="studio-caption__text">{service}</span>}
             </figcaption>
           </figure>
         </div>
